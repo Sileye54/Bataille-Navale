@@ -1,0 +1,40 @@
+@startuml Deployment_Diagram_Battleship
+
+title Diagramme de Déploiement - Bataille Navale
+
+node "<<Ordinateur 1>>\nJoueur 1" as joueur1 {
+    component "Application Bataille Navale" as app1
+    database "Statistiques Joueur 1\n(SQLite)" as db1
+    app1 ..> db1 : "lecture/écriture"
+}
+
+node "<<Ordinateur 2>>\nJoueur 2" as joueur2 {
+    component "Application Bataille Navale" as app2
+    database "Statistiques Joueur 2\n(SQLite)" as db2
+    app2 ..> db2 : "lecture/écriture"
+}
+
+node "<<Serveur Central>>" as server {
+    component "Serveur de Jeu" as gameserver
+    database "Base de Données Centrale\n(SQLite)" as gamedb
+    gameserver ..> gamedb : "lecture/écriture"
+}
+note bottom of server
+      Le serveur gère :
+      - la gestion des joueurs
+      - les états de partie en cours
+      - la synchronisation des coups
+    end note
+
+node "<<Ordinateur 3>>\nSpectateur" as spectator {
+    component "Application Bataille navale\n (Mode Spectateur)" as spectator_app
+}
+
+joueur1 <--> server : "<<TCP/IP>>"
+joueur2 <--> server : "<<TCP/IP>>"
+spectator <--> server : "<<TCP/IP>>"
+
+
+
+
+@enduml
