@@ -1,0 +1,45 @@
+@startuml
+skinparam linetype ortho
+left to right direction
+
+actor "Joueur" as J
+actor "Adversaire Humain" as AH
+
+rectangle "Système Bataille Navale" {
+    (Démarrer le jeu) as UC1
+    (Se connecter au serveur) as UC10
+    (Choisir le mode de jeu) as UC2
+    (Placer les navires) as UC3
+    (Tirer sur une case) as UC4
+    (Afficher le résultat du tir) as UC5
+    (Remporter la partie) as UC6
+    (Terminer la partie) as UC12
+    (Consulter les statistiques) as UC7
+    (Consulter le leaderboard) as UC13
+
+rectangle "Modes de Jeu" {
+    (Jouer vs IA débutant) as UC8
+    (Jouer vs IA avancé) as UC9
+    (Jouer vs Humain en ligne) as UC11
+}
+
+UC1 --> UC10
+UC10 --> UC2
+UC2 ..> UC11 : <<include>>
+UC2 ..> UC8 : <<include>>
+UC2 ..> UC9 : <<include>>
+UC2 --> UC3
+UC3 --> UC4
+UC4 ..> UC5 : <<include>>
+UC5 ..> UC6 : <<extend>>
+UC6 ..> UC12 : <<include>>
+UC12 ..> UC7 : <<extend>>
+UC12 ..> UC13 : <<extend>>
+}
+
+J --> UC1
+J --> UC7
+J --> UC13
+AH --> UC10
+
+@enduml
