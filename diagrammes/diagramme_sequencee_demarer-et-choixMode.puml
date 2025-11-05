@@ -1,0 +1,43 @@
+//Diagramme de séquence pour le démarrage et choisir le mode de jeu
+@startuml
+actor Joueur
+participant "ContrôleurPrincipal" as CP
+participant "ServiceAuthentification" as Auth
+participant "GestionModeJeu" as GMJ
+
+Joueur -> CP: démarrerJeu()
+
+loop Tentatives connexion (max 4)
+    CP -> Auth: seConnecterAuServeur()
+    alt Connexion réussie
+        Auth --> CP: connexionRéussie
+        break
+    else Échec connexion
+        Auth --> CP: erreurConnexion(raison)
+        CP -> Joueur: afficherErreurConnexion(raison)
+        alt Tentatives restantes
+            CP -> Joueur: proposerNouvelleTentative()
+            Joueur -> CP: confirmerLaTentative()
+        else Maximum atteint
+            CP -> Joueur: afficherErreurFatale()
+            CP -> CP: abandonnerDémarrage()
+        end
+    end
+end
+
+CP -> GMJ: afficherModesJeu()
+GMJ --> CP: listerModeDisponible
+CP -> Joueur: afficherChoixModes()
+Joueur -> CP: choisireMode(mode)
+alt Mode Multijoueur
+    CP -> GMJ: initialiserModeMultijoueur()
+    GMJ --> CP: modePrêt
+else Mode IA Débutant
+    CP -> GMJ: initialiserModeIADébutant()
+    GMJ --> CP: modePrêt
+else Mode IA Avancé
+    CP -> GMJ: initialiserModeIAAvancé()
+    GMJ --> CP: modePrêt
+end
+CP -> Joueur: passerPlacerNavires()
+@enduml
