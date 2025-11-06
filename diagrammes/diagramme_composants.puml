@@ -1,0 +1,73 @@
+@startuml Component_Diagram_Battleship_Final
+!theme mars
+title Diagramme de Composants - Bataille Navale (Version Finale)
+
+database "Statistiques Joueur\n(SQLite)" as joueurBd
+database "Base de Données Serveur\n(SQLite)" as serveurBd
+interface "ProtocoleTCP" as ProtocoleTCP
+
+component "Application Client" as JoueurApp {
+    port "Port Réseau Client" as portClient
+    [InterfaceUtilisateur] as UI
+    [GameControleur] as controleur
+    [GestionGrille] as grille
+    [GestionNavires] as navire
+    component "GestionIA" as ia
+    [GestionScore] as score
+    [modeSpectateur] as spectateur
+    [GestionReseauClient] as reseauClient
+    [GestionBDClient] as gBdJoueur
+    interface "IaStrategie" as IaStrategie
+    interface "Mode" as mode
+    interface "Stats" as stats
+    interface "Communication Client" as comClient
+    interface "JouerCoups" as jouerCoups
+
+    controleur #-- mode 
+    UI --( stats 
+    controleur #-- jouerCoups
+    UI --( mode
+    UI --( jouerCoups 
+    controleur --> grille
+    controleur --( IaStrategie
+    controleur --( comClient
+    controleur --> score
+    controleur --> spectateur 
+    spectateur --> grille
+    grille *-- navire 
+    ia #-- IaStrategie
+    score #-- stats
+    score --> gBdJoueur
+    gBdJoueur --> joueurBd 
+    spectateur --( comClient 
+    portClient )-- reseauClient
+    reseauClient #-- comClient
+}
+
+component "Serveur de Jeu" as ServerApp {
+    port "Port Réseau Serveur" as portServeur
+
+    [GestionReseauServeur] as reseauServeur
+    [Matchmaking] as matchmaking
+    [GestionSessions] as sessions
+    [GestionJoueurs] as joueurs
+    [GestionSpectateurs] as spectateurs
+    [GestionBDServeur] as bdServeur
+    interface "Communication Serveur" as comServeur
+    interface "GererParties" as GererParties
+    portServeur )-- reseauServeur
+    reseauServeur #-- comServeur
+    matchmaking --( comServeur
+    matchmaking #-- GererParties
+    sessions --( GererParties
+    sessions *-- joueurs
+    sessions --> spectateurs 
+    sessions --> bdServeur
+    bdServeur --> serveurBd
+}
+
+portClient --( ProtocoleTCP : "<<TCP/IP>>"
+portServeur --( ProtocoleTCP : "<<TCP/IP>>"
+
+
+@enduml
