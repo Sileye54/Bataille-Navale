@@ -19,12 +19,6 @@ node "<<Serveur Central>>" as server {
     database "Base de Données Centrale\n(SQLite)" as gamedb
     gameserver ..> gamedb : "lecture/écriture"
 }
-note bottom of server
-      Le serveur gère :
-      - la gestion des joueurs
-      - les états de partie en cours
-      - la synchronisation des coups
-    end note
 
 node "<<Ordinateur 3>>\nSpectateur" as spectator {
     component "Application Bataille navale\n (Mode Spectateur)" as spectator_app
