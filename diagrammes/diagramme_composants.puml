@@ -38,8 +38,9 @@ component "Application Client" as JoueurApp {
     ia #-- IaStrategie
     score #-- stats
     score --> gBdJoueur
+    controleur --> reseauClient
     gBdJoueur --> joueurBd 
-    spectateur --( comClient 
+    spectateur --> reseauClient 
     portClient )-- reseauClient
     reseauClient #-- comClient
 }
