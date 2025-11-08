@@ -137,7 +137,7 @@ enum Niveau {
     avancé
 }
 
-interface ServiceAuthentification {
+class ServiceAuthentification {
     + seConnecterAuServeur()
 }
 
@@ -160,6 +160,7 @@ ControleurPartie "1" --> "0..1" ServiceLeaderboard
 
 ControleurTour "1" *-- "1" GestionnaireGrille
 ControleurTour "1" --> "0..1" Reseau
+ServiceAuthentification "1" --> "1" Reseau
 
 Joueur "1" *-- "1" Grille
 
