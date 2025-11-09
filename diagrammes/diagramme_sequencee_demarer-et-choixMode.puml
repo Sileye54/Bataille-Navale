@@ -1,11 +1,11 @@
-//Diagramme de séquence pour le démarrage et choisir le mode de jeu
+' Diagramme de séquence pour le démarrage et le choix du mode de jeu
 @startuml
 actor Joueur
-participant "ContrôleurPrincipal" as CP
+participant "ControleurPrincipal" as CP
 participant "ServiceAuthentification" as Auth
 participant "GestionModeJeu" as GMJ
 
-Joueur -> CP: démarrerJeu()
+Joueur -> CP: demarrerJeu()
 
 loop Tentatives connexion (max 4)
     CP -> Auth: seConnecterAuServeur()
@@ -17,27 +17,27 @@ loop Tentatives connexion (max 4)
         CP -> Joueur: afficherErreurConnexion(raison)
         alt Tentatives restantes
             CP -> Joueur: proposerNouvelleTentative()
-            Joueur -> CP: confirmerLaTentative()
+            Joueur -> CP: confirmerNouvelleTentative()
         else Maximum atteint
             CP -> Joueur: afficherErreurFatale()
-            CP -> CP: abandonnerDémarrage()
+            CP -> CP: abandonnerDemarrage()
         end
     end
 end
 
 CP -> GMJ: afficherModesJeu()
-GMJ --> CP: listerModeDisponible
+GMJ --> CP: listerModesDisponibles
 CP -> Joueur: afficherChoixModes()
-Joueur -> CP: choisireMode(mode)
-alt Mode Multijoueur
+Joueur -> CP: choisirMode(mode)
+alt Mode multijoueur
     CP -> GMJ: initialiserModeMultijoueur()
-    GMJ --> CP: modePrêt
-else Mode IA Débutant
-    CP -> GMJ: initialiserModeIADébutant()
-    GMJ --> CP: modePrêt
-else Mode IA Avancé
-    CP -> GMJ: initialiserModeIAAvancé()
-    GMJ --> CP: modePrêt
+    GMJ --> CP: modePret
+else Mode IA débutant
+    CP -> GMJ: initialiserModeIADebutant()
+    GMJ --> CP: modePret
+else Mode IA avancé
+    CP -> GMJ: initialiserModeIAAvance()
+    GMJ --> CP: modePret
 end
-CP -> Joueur: passerPlacerNavires()
+CP -> Joueur: passerAPlacerNavires()
 @enduml
