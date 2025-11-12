@@ -1,6 +1,5 @@
-@startuml Component_Diagram_Battleship_Final
-!theme mars
-title Diagramme de Composants - Bataille Navale (Version Finale)
+@startuml Diagramme_Composants
+title Diagramme de Composants - Bataille Navale
 
 database "Statistiques Joueur\n(SQLite)" as joueurBd
 database "Base de Données Serveur\n(SQLite)" as serveurBd
