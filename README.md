@@ -11,7 +11,7 @@ Ce projet à comme objectif de développer une application du jeu de Bataille na
 
 ## 3. Technologies 
 - Langage : **Python** – Langage simple dont tous les membres ont certaines connaissances et de l'expérience à utiliser. De plus, l'intégration d'un interface graphique avancée se fait plus aisément avec ce language que d'autres.
-- Build / gestion de projet : **Maven**
+- Build / gestion de projet : **Poetry**
 - Base de données : **SQLite3** – pour la sauvegarde des parties et des statistiques.
 - Outil de diagramme : **PlantUML** - pour la conception de diagramme.
 - CI : **GitLab-CI** (pipeline tests + build)
