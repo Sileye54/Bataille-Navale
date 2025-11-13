@@ -20,46 +20,46 @@ Ce projet à comme objectif de développer une application du jeu de Bataille na
 ## 5. Diagrammes UML
 ### Diagramme d’architecture logicielle
 <p>
-  <img src="build/diagrammes/diagramme_architecture.png" alt="Diagramme MVC – Bataille navale" width="70%">
+  <img src="src/build/diagrammes/diagramme_architecture.png" alt="Diagramme MVC – Bataille navale" width="70%">
 </p>
 
 ### Diagramme de cas d'utilisation
 <p>
-  <img src="build/diagrammes/diagramme_cas_utilisation.png" alt="Diagramme MVC – Bataille navale" width="80%">
+  <img src="src/build/diagrammes/diagramme_cas_utilisation.png" alt="Diagramme MVC – Bataille navale" width="80%">
 </p>
 
 ### Diagramme de classes
 <p>
-  <img src="build/diagrammes/diagramme_classes.png" alt="Diagramme de classe" width="80%">
+  <img src="src/build/diagrammes/diagramme_classes.png" alt="Diagramme de classe" width="80%">
 </p>
 
 ### Diagrammes de séquence
 <p>
-  <img src="build/diagrammes/diagramme_sequencee_demarer-et-choixMode.png" alt="Diagramme sequence demarer et choix" width="70%">
+  <img src="src/build/diagrammes/diagramme_sequencee_demarer-et-choixMode.png" alt="Diagramme sequence demarer et choix" width="70%">
 </p>
 <p>
-  <img src="build/diagrammes/diagramme-sequence-leaderboaard-stats.png" alt="Diagramme sequence leaderboard" width="70%">
+  <img src="src/build/diagrammes/diagramme-sequence-leaderboaard-stats.png" alt="Diagramme sequence leaderboard" width="70%">
 </p>
 <p>
-  <img src="build/diagrammes/diagramme-sequence-placemeent-navire.png" alt="Diagramme sequence placement" width="70%">
+  <img src="src/build/diagrammes/diagramme-sequence-placemeent-navire.png" alt="Diagramme sequence placement" width="70%">
 </p>
 <p>
-  <img src="build/diagrammes/diagramme-sequence-tiee-resultat.png" alt="Diagramme sequence resultat" width="70%">
+  <img src="src/build/diagrammes/diagramme-sequence-tiee-resultat.png" alt="Diagramme sequence resultat" width="70%">
 </p>
 
 ### Diagramme de packages
 <p>
-  <img src="build/diagrammes/diagramme_packages.png" alt="Diagramme packages" width="70%">
+  <img src="src/build/diagrammes/diagramme_packages.png" alt="Diagramme packages" width="70%">
 </p>
 
 ### Diagramme de composants
 <p>
-  <img src="build/diagrammes/diagramme_composants.png" alt="Diagramme composants" width="70%">
+  <img src="src/build/diagrammes/diagramme_composants.png" alt="Diagramme composants" width="70%">
 </p>
 
 ### Diagramme de déploiement
 <p>
-  <img src="build/diagrammes/diagramme_deploiement.png" alt="Diagramme deploiement" width="70%">
+  <img src="src/build/diagrammes/diagramme_deploiement.png" alt="Diagramme deploiement" width="70%">
 </p>
 
 
