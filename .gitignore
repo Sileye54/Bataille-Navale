@@ -6,3 +6,13 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Build
+src/build/diagrammes/*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so

@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "equipe4-inf5153-a2025-projet"
+version = "0.1.0"
+description = ""
+authors = ["Jeffrey Gagné <GAGJ16059711>", "Mery Matossian <MATM10609804>", "Thomas Primeau <PRIT64040202>", "Sileye Lamine Guisse <GUIS08369403>"]
+packages = [{ include = "equipe4_inf5153_a2025_projet", from = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.10"
+plantuml = "^0.3.0"
+six = "^1.17.0"
+
+[tool.poetry.dev-dependencies]
+pytest = "^9.0.1"
+
+[tool.poetry.scripts]
+png = "scripts.build_diagrams:main"
+
+[build-system]
+requires = ["poetry-core>=1.0.0"]
+build-backend = "poetry.core.masonry.api"
