@@ -1,45 +1,40 @@
 @startuml
-skinparam linetype ortho
 left to right direction
 
-actor "Joueur" as J
-actor "Adversaire Humain" as AH
+actor Joueur
+actor "Adversaire Humain" as Adversaire
+actor "Système IA" as IA
+actor "Système externe" as Systeme
 
 rectangle "Système Bataille Navale" {
-    (Démarrer le jeu) as UC1
-    (Se connecter au serveur) as UC10
-    (Choisir le mode de jeu) as UC2
-    (Placer les navires) as UC3
-    (Tirer sur une case) as UC4
-    (Afficher le résultat du tir) as UC5
-    (Remporter la partie) as UC6
-    (Terminer la partie) as UC12
-    (Consulter les statistiques) as UC7
-    (Consulter le leaderboard) as UC13
-
-rectangle "Modes de Jeu" {
-    (Jouer vs IA débutant) as UC8
-    (Jouer vs IA avancé) as UC9
-    (Jouer vs Humain en ligne) as UC11
+  (Démarrer une partie) as UC1
+  (Placer les navires) as UC2
+  (Attaquer une case) as UC3
+  (Consulter les statistiques) as UC4
+  (Consulter le leaderboard) as UC5
+  
+  (Jouer en mode solo) as UC6
+  (Jouer en multijoueur) as UC7
+  (Choisir difficulté IA) as UC8
 }
 
-UC1 --> UC10
-UC10 --> UC2
-UC2 ..> UC11 : <<include>>
-UC2 ..> UC8 : <<include>>
-UC2 ..> UC9 : <<include>>
-UC2 --> UC3
-UC3 --> UC4
-UC4 ..> UC5 : <<include>>
-UC5 ..> UC6 : <<extend>>
-UC6 ..> UC12 : <<include>>
-UC12 ..> UC7 : <<extend>>
-UC12 ..> UC13 : <<extend>>
-}
+Joueur --> UC1
+Joueur --> UC2
+Joueur --> UC3
+Joueur --> UC4
+Joueur --> UC5
+Joueur --> UC6
+Joueur --> UC7
 
-J --> UC1
-J --> UC7
-J --> UC13
-AH --> UC10
+Adversaire --> UC7
+IA --> UC6
+Systeme --> UC4
+Systeme --> UC5
 
+' Relations include/extend
+UC1 ..> UC6 : include
+UC1 ..> UC7 : include
+UC6 ..> UC8 : include
+UC7 ..> UC2 : include
+UC7 ..> UC3 : include
 @enduml
