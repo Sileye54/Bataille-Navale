@@ -116,31 +116,30 @@ En résumé, chaque diagramme soutient les principes GRASP : les contrôleurs or
 
 ## 7. Instructions de build / exécution
 
-Créer un environnement virtuel :
-
+S'assurer d'installer ```Poetry``` sur sa machine :
 ```
-python3 -m venv venv
-source venv/bin/activate
+sudo apt install poetry
 ```
 
-Installer les dépendances du projet :
+Installer les dépendances du projet (crée un environnement virtuel en même temps) :
 ```
-make install
-```
-
-ou directement via :
-```
-pip install -r requirements.txt
+poetry install
 ```
 
-Nettoyer les fichiers générés :
+Détruire le build et enlever l'environnement virtuel :
 ```
-make clean
+poetry env remove python
 ```
 
-Les PNG des diagrammes sont déjà généré pour être utilisé dans le README.md, mais la possiblité de les regénérer après un clean est possible avec la commande :
+Nettoyer les fichiers de build générés (similaire à ```make clean```) :
 ```
-make png
+poetry run clean
+```
+
+Les PNGs des diagrammes ne sont pas déjà générés pour sauver de l'espace lors du clonage et de l'installation du projet.
+Il y a possiblité de les générer ou regénérer après un clean avec la commande, dans le fichier ```build/diagrammes``` :
+```
+poetry run png
 ```
 
 
