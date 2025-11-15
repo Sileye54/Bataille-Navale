@@ -6,7 +6,7 @@ def main():
     plantuml = PlantUML(url=PLANTUML_SERVER)
 
     SRC_DIR = Path("src/diagrammes")
-    OUT_DIR = Path("src/build/diagrammes")
+    OUT_DIR = Path("png/diagrammes")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     puml_files = list(SRC_DIR.rglob("*.puml"))

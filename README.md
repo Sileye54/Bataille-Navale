@@ -20,46 +20,46 @@ Ce projet à comme objectif de développer une application du jeu de Bataille na
 ## 5. Diagrammes UML
 ### Diagramme d’architecture logicielle
 <p>
-  <img src="src/build/diagrammes/diagramme_architecture.png" alt="Diagramme MVC – Bataille navale" width="70%">
+  <img src="png/diagrammes/diagramme_architecture.png" alt="Diagramme MVC – Bataille navale" width="70%">
 </p>
 
 ### Diagramme de cas d'utilisation
 <p>
-  <img src="src/build/diagrammes/diagramme_cas_utilisation.png" alt="Diagramme MVC – Bataille navale" width="80%">
+  <img src="png/diagrammes/diagramme_cas_utilisation.png" alt="Diagramme MVC – Bataille navale" width="80%">
 </p>
 
 ### Diagramme de classes
 <p>
-  <img src="src/build/diagrammes/diagramme_classes.png" alt="Diagramme de classe" width="80%">
+  <img src="png/diagrammes/diagramme_classes.png" alt="Diagramme de classe" width="80%">
 </p>
 
 ### Diagrammes de séquence
 <p>
-  <img src="src/build/diagrammes/diagramme_sequencee_demarer-et-choixMode.png" alt="Diagramme sequence demarer et choix" width="70%">
+  <img src="png/diagrammes/diagramme_sequencee_demarer-et-choixMode.png" alt="Diagramme sequence demarer et choix" width="70%">
 </p>
 <p>
-  <img src="src/build/diagrammes/diagramme-sequence-leaderboaard-stats.png" alt="Diagramme sequence leaderboard" width="70%">
+  <img src="png/diagrammes/diagramme-sequence-leaderboaard-stats.png" alt="Diagramme sequence leaderboard" width="70%">
 </p>
 <p>
-  <img src="src/build/diagrammes/diagramme-sequence-placemeent-navire.png" alt="Diagramme sequence placement" width="70%">
+  <img src="png/diagrammes/diagramme-sequence-placemeent-navire.png" alt="Diagramme sequence placement" width="70%">
 </p>
 <p>
-  <img src="src/build/diagrammes/diagramme-sequence-tiee-resultat.png" alt="Diagramme sequence resultat" width="70%">
+  <img src="png/diagrammes/diagramme-sequence-tiee-resultat.png" alt="Diagramme sequence resultat" width="70%">
 </p>
 
 ### Diagramme de packages
 <p>
-  <img src="src/build/diagrammes/diagramme_packages.png" alt="Diagramme packages" width="70%">
+  <img src="png/diagrammes/diagramme_packages.png" alt="Diagramme packages" width="70%">
 </p>
 
 ### Diagramme de composants
 <p>
-  <img src="src/build/diagrammes/diagramme_composants.png" alt="Diagramme composants" width="70%">
+  <img src="png/diagrammes/diagramme_composants.png" alt="Diagramme composants" width="70%">
 </p>
 
 ### Diagramme de déploiement
 <p>
-  <img src="src/build/diagrammes/diagramme_deploiement.png" alt="Diagramme deploiement" width="70%">
+  <img src="png/diagrammes/diagramme_deploiement.png" alt="Diagramme deploiement" width="70%">
 </p>
 
 
@@ -136,8 +136,11 @@ Nettoyer les fichiers de build générés (similaire à ```make clean```) :
 poetry run clean
 ```
 
-Les PNGs des diagrammes ne sont pas déjà générés pour sauver de l'espace lors du clonage et de l'installation du projet.
-Il y a possiblité de les générer ou regénérer après un clean avec la commande, dans le fichier ```build/diagrammes``` :
+Les PNGs des diagrammes sont déjà générés pour les voir sur le README du gitlab dans un folder ```png/diagrammes``` en dehors de ```src/```.
+
+D'autres images ou screenshots peuvent être insérés dans ce répertoire lors du codage et testage.
+
+Ils ne font pas partie du build pour éviter des calculs supplémentaires lors du développement, mais on peut générer les diagrammes utilisant la commande ci-dessous.
 ```
 poetry run png
 ```
