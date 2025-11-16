@@ -11,14 +11,10 @@ skinparam component {
 [VueJeu] as Vue
 [ControleurPartie] as Ctrl
 [ModeleJeu\n(Partie, Grille, Joueurs)] as Model
-[IA (Stratégie)] as IA
-[ServeurMultijoueur] as Server
 
 Vue --> Ctrl : notifier événements\n(clic, tir, démarrer)
 Ctrl --> Model : créer / modifier / mettre à jour
 Vue --> Model : consulter état\n(afficher grilles, messages)
 Ctrl --> Vue : mettre à jour l'affichage
-Ctrl --> IA : stratégie de tir\n(si mode IA)
-Ctrl --> Server : synchronisation en ligne\n(si multijoueur)
 
 @enduml
