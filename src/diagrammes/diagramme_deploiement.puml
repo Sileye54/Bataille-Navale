@@ -1,33 +1,59 @@
-@startuml Deployment_Diagram_Battleship
-
+@startuml Diagramme_Deploiement_Bataille_Navale
 title Diagramme de Déploiement - Bataille Navale
 
-node "<<Ordinateur 1>>\nJoueur 1" as joueur1 {
-    component "Application Bataille Navale" as app1
-    database "Statistiques Joueur 1\n(SQLite)" as db1
-    app1 ..> db1 : "lecture/écriture"
+artifact "battleship-client\n(Application Client\nPyInstaller)" as client_artifact
+
+artifact "battleship-server.py\n(Script Serveur)" as server_artifact
+
+node "<<Ordinateur Client >>\nJoueur " as client1 {
+
+    component "Bataille-Navale" as app1 {
+        [Interface Graphique] as ui1
+        [Controlleur de jeu] as ctrl1
+        [Logique Métier] as logic1
+        [Strategie IA] as ai1
+        [Gestion Reseaux] as net1
+        [Gestion Statistiques] as stats1
+    }
+
+    database "battleship_stats.db\n(Statistiques joueur)" as db1 {
+    }
+
+    app1 --> db1 : "lecture/écriture"
 }
 
-node "<<Ordinateur 2>>\nJoueur 2" as joueur2 {
-    component "Application Bataille Navale" as app2
-    database "Statistiques Joueur 2\n(SQLite)" as db2
-    app2 ..> db2 : "lecture/écriture"
+node "<<Serveur Central>>\nLinux Ubuntu" as server {
+
+    component "battleship-server.py" as server_app {
+        [Matchmaking] as matchmaking
+        [Gestion session] as sessions
+        [Gestion Spectateur] as spectators
+        [Gestion DB] as db_mgr
+    }
+
+    database "battleship_central.db\n(Base centrale)" as central_db
+
+    server_app --> central_db : "lecture/écriture"
 }
 
-node "<<Serveur Central>>" as server {
-    component "Serveur de Jeu" as gameserver
-    database "Base de Données Centrale\n(SQLite)" as gamedb
-    gameserver ..> gamedb : "lecture/écriture"
+client_artifact ..> app1 : "deploy"
+
+server_artifact ..> server_app : "deploy"
+
+interface "TCP/IP\n" as tcp_protocol
+
+app1 ..> tcp_protocol : "connect"
+server_app ..( tcp_protocol
+
+cloud "Distribution\nGitHub / Site Web" as distribution {
+    artifact "Windows\nbattleship-client.exe" as win_exe
+    artifact "Linux\nbattleship-client" as linux_exe
+    artifact "macOS\nbattleship-client.app" as mac_app
+    artifact "Serveur\nbattleship-server.py" as server_src
 }
 
-node "<<Ordinateur 3>>\nSpectateur" as spectator {
-    component "Application Bataille navale\n (Mode Spectateur)" as spectator_app
-}
-
-joueur1 <--> server : "<<TCP/IP>>"
-joueur2 <--> server : "<<TCP/IP>>"
-spectator <--> server : "<<TCP/IP>>"
-
+distribution ..> client_artifact : "téléchargement"
+distribution ..> server_artifact : "téléchargement"
 
 
 
