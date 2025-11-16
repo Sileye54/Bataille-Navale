@@ -2,39 +2,31 @@
 left to right direction
 
 actor Joueur
-actor "Adversaire Humain" as Adversaire
-actor "Système IA" as IA
-actor "Système externe" as Systeme
+actor Spectateur
 
 rectangle "Système Bataille Navale" {
+
   (Démarrer une partie) as UC1
-  (Placer les navires) as UC2
-  (Attaquer une case) as UC3
-  (Consulter les statistiques) as UC4
-  (Consulter le leaderboard) as UC5
-  
-  (Jouer en mode solo) as UC6
-  (Jouer en multijoueur) as UC7
-  (Choisir difficulté IA) as UC8
+  (Choisir un mode de jeu) as UC2
+  (Placer les navires) as UC5
+  (Effectuer une attaque) as UC6
+
+  (Consulter les statistiques) as UC7
+  (Consulter le leaderboard) as UC8
+  (Choisir la difficulté IA) as UC9
+
+  (Observer une partie) as UC10
 }
 
 Joueur --> UC1
-Joueur --> UC2
-Joueur --> UC3
-Joueur --> UC4
 Joueur --> UC5
 Joueur --> UC6
+Joueur --> UC9
 Joueur --> UC7
+Joueur --> UC8
+Joueur --> UC2
+Spectateur --> UC10
 
-Adversaire --> UC7
-IA --> UC6
-Systeme --> UC4
-Systeme --> UC5
 
-' Relations include/extend
-UC1 ..> UC6 : include
-UC1 ..> UC7 : include
-UC6 ..> UC8 : include
-UC7 ..> UC2 : include
-UC7 ..> UC3 : include
+
 @enduml
