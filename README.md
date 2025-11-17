@@ -118,7 +118,7 @@ En résumé, chaque diagramme soutient les principes GRASP : les contrôleurs or
 
 S'assurer d'installer ```Poetry``` sur sa machine :
 ```
-sudo apt install poetry
+curl -sSL https://install.python-poetry.org | python3 -
 ```
 
 Installer les dépendances du projet (crée un environnement virtuel en même temps) :
