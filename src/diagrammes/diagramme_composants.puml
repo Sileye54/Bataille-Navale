@@ -18,7 +18,7 @@ component "Application Client" as JoueurApp {
         [GestionNavires] as navire
     }
 
-    component "Module Services" as Services{
+    component "Module Services" as Services {
         component "GestionIA" as ia
         [GestionScore] as score
         [modeSpectateur] as spectateur
@@ -37,28 +37,25 @@ component "Application Client" as JoueurApp {
     MLC #-- jouerCoups
     MUI --( mode
     MUI --( jouerCoups
-
     controleur --> grille
     MLC --( IaStrategie
     MLC --( comClient
-    score <--> gBdJoueur
+    score --> gBdJoueur
+    gBdJoueur --> joueurBd
     spectateur --> reseauClient
-
     grille *-- navire
-
-    Services #-- IaStrategie
-    Services #-- stats
-    Services --> joueurBd
-    portClient )-- Services
-    Services #-- comClient
+    ia #-- IaStrategie
+    score #-- stats
+    reseauClient #-- comClient
+    portClient )-- reseauClient
 }
-
 
 component "Serveur de Jeu" as ServerApp {
 
     port "Port Réseau Serveur" as portServeur
     [GestionReseauServeur] as reseauServeur
     interface "Communication Serveur" as comServeur
+
     component "Module Gestion Parties" as MGP {
         [Matchmaking] as matchmaking
         [GestionSessions] as sessions
@@ -66,7 +63,7 @@ component "Serveur de Jeu" as ServerApp {
         [GestionSpectateurs] as spectateurs
         interface "GererParties" as GererParties
     }
-    
+
     [GestionBDServeur] as bdServeur
     portServeur )-- reseauServeur
     reseauServeur #-- comServeur
