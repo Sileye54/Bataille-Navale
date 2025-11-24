@@ -1,0 +1,62 @@
+@startuml
+title Diagramme de paquets - Bataille Navale
+
+package "Joueur" {
+    abstract class Joueur
+    class JoueurHumain
+    class AdversaireHumain
+    class AdversaireIA
+}
+
+package "Controleur" {
+    class ControleurPartie
+    class ControleurTour
+    class GestionModeJeu
+}
+
+package "MoteurJeu" {
+    class MoteurJeu
+    class GestionnaireGrille
+}
+
+package "Modele" {
+    class Grille
+    class Case
+    class Position
+    abstract class Navire
+    class PorteAvion
+    class Croiseur
+    class ContreTorpilleur
+    class SousMarin
+    class Torpilleur
+    class Coup
+    abstract class EtatCoup
+    class Touche
+    class DansEau
+    class Coule
+    enum Niveau
+}
+
+package "Reseau" {
+    interface Reseau
+}
+
+package "BD" {
+    interface BD
+}
+
+package "Services" {
+    class ServiceLeaderboard
+    class ServiceAuthentification
+    class GestionnaireStats
+}
+
+Joueur ..> Controleur : <<use>>
+Controleur ..> MoteurJeu : <<import>>
+MoteurJeu ..> Modele : <<use>>
+Controleur ..> Reseau : <<use>>
+Controleur ..> Services : <<use>>
+Services ..> BD : <<access>>
+Services ..> Reseau : <<use>>
+Controleur ..> Modele : <<use>>
+MoteurJeu ..> Joueur : <<use>>

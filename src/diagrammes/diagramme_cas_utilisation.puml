@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+
+actor Joueur
+actor Spectateur
+
+rectangle "Système Bataille Navale" {
+
+  (Démarrer une partie) as UC1
+  (Choisir un mode de jeu) as UC2
+  (Placer les navires) as UC5
+  (Effectuer une attaque) as UC6
+
+  (Consulter les statistiques) as UC7
+  (Consulter le leaderboard) as UC8
+  (Choisir la difficulté IA) as UC9
+
+  (Observer une partie) as UC10
+}
+
+Joueur --> UC1
+Joueur --> UC5
+Joueur --> UC6
+Joueur --> UC9
+Joueur --> UC7
+Joueur --> UC8
+Joueur --> UC2
+Spectateur --> UC10
+
+
+
+@enduml

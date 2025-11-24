@@ -1,0 +1,36 @@
+@startuml
+actor Joueur
+actor "AdversaireHumain" as AH
+participant "ContrôleurTour" as CT
+participant "GestionnaireGrilleAdv" as GGA
+participant "MoteurJeu" as MJ
+participant "Réseau" as Reseau
+
+Joueur -> CT: effectuerTir(position)
+CT -> GGA: vérifierCaseValide(position)
+GGA --> CT: caseValide
+CT -> MJ: traiterTir(position)
+MJ -> GGA: évaluerImpact(position)
+alt Touché
+    GGA --> MJ: touché(navire)
+    MJ -> MJ: vérifierNavireCoulé(navire)
+    alt Coulé
+        MJ --> CT: résultatCoulé(navire)
+    else Touché simple
+        MJ --> CT: résultatTouché()
+    end
+else Manqué
+    GGA --> MJ: manqué
+    MJ --> CT: résultatManqué()
+end
+CT -> Reseau: sauvegarderCoup(position, résultat)
+Reseau --> CT: sauvegardeConfirmée
+CT -> Joueur: afficherRésultat(résultat)
+
+alt Mode Multijoueur
+    CT -> Reseau: notifierAdversaire(position)
+    Reseau -> AH: recevoirTirAdversaire(position)
+    AH -> CT: traiterTirAdversaire(position)
+    CT -> Joueur: afficherTirAdversaire()
+end
+@enduml

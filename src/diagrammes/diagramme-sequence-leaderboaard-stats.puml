@@ -1,0 +1,32 @@
+@startuml
+actor Joueur
+participant "ContrôleurPartie" as CPartie
+participant "GestionnaireStats" as GStats
+participant "BD" as BDD
+participant "ServiceLeaderboard" as Leader
+
+CPartie -> CPartie: vérifierConditionVictoire()
+CPartie -> CPartie: terminerPartie()
+CPartie -> GStats: calculerStatistiquesPartie()
+GStats -> BDD: récupérerDonnéesPartie()
+BDD --> GStats: donnéesBrutes
+GStats --> CPartie: statistiquesCalculées
+CPartie -> BDD: sauvegarderRésultatPartie()
+BDD --> CPartie: sauvegardeRéussie
+
+alt Consultation Stats
+    Joueur -> CPartie: consulterStatistiques()
+    CPartie -> GStats: générerRapportStats()
+    GStats --> CPartie: rapportStats
+    CPartie -> Joueur: afficherStatistiques()
+end
+
+alt Consultation Leaderboard
+    Joueur -> CPartie: consulterLeaderboard()
+    CPartie -> Leader: obtenirClassement()
+    Leader -> BDD: chargerDonnéesJoueurs()
+    BDD --> Leader: donnéesClassement
+    Leader --> CPartie: classementTrié
+    CPartie -> Joueur: afficherLeaderboard()
+end
+@enduml

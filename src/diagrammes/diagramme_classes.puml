@@ -1,0 +1,186 @@
+@startuml
+title Diagramme de classes - Bataille Navale
+
+class MoteurJeu {
+    - controleurPartie : ControleurPartie
+    - joueur : Joueur
+    - adversaire : Joueur
+    --
+    + démarrerJeu()
+}
+
+class GestionnaireGrille {
+    - grilleJoueur : Grille
+    - grilleAdversaire : Grille
+    --
+    + vérifierPlacementValide(navire, position)
+    + enregistrerNavire(navire, position)
+    + vérifierCaseValide(position)
+}
+
+class ControleurPartie {
+    - gestionnaireStats : GestionnaireStats
+    - serviceLeaderboard : ServiceLeaderboard
+    - controleurTour : ControleurTour
+    --
+    + vérifierConditionVictoire()
+    + terminerPartie()
+    + initialiserIA(niveau)
+    + consulterStatistiques()
+    + consulterLeaderboard()
+    + afficherStatistiques()
+    + afficherLeaderboard()
+}
+
+class ControleurTour {
+    - gestionnaireGrilleAdv : GestionnaireGrille
+    --
+    + effectuerTir(position)
+    + traiterRésultatTir()
+    + afficherRésultat(resultat)
+    + vérifierNavireCoulé(navire)
+    + traiterTirAdversaire(position)
+    + afficherTirAdversaire()
+}
+
+interface Reseau {
+    + notifierAdversaire(position)
+    + sauvegarderCoup(position, resultat)
+    + vérifierStatutAdversaire()
+    + confirmerDébutPartie()
+    + seConnecterAuServeur()
+}
+
+abstract class Joueur {
+    - nom : string
+    - grille : Grille
+    --
+    + placerNavire(navire, position)
+    + afficherErreurConnexion(raison)
+}
+
+class JoueurHumain extends Joueur {
+    + confirmerMode(mode)
+    + navirePlacé()
+    + afficherAttenteAdversaire()
+    + IA_prête()
+    + démarrerPartie()
+}
+
+class AdversaireHumain extends Joueur {
+    + estPrêt()
+    + placementTerminé()
+}
+
+class AdversaireIA extends Joueur {
+    + initialiserIA(niveau)
+    + générerPlacementStratégique()
+    + placerNaviresIntelligemment()
+}
+
+class GestionnaireStats {
+    - bd : BD
+    --
+    + calculerStatistiquesPartie()
+    + générerRapportStats()
+    + récupérerDonnéesPartie()
+}
+
+interface BD {
+    + sauvegarderRésultatPartie()
+    + chargerDonnéesJoueurs()
+    + récupérerDonnéesPartie()
+}
+
+class ServiceLeaderboard {
+    - bd : BD
+    --
+    + obtenirClassement()
+    + chargerDonnéesJoueurs()
+}
+
+class Grille {
+}
+
+class Case {
+    - x : int
+    - y : int
+}
+
+abstract class Navire {
+    - vivant : bool
+}
+
+class PorteAvion extends Navire {
+}
+
+class Croiseur extends Navire {
+}
+
+class ContreTorpilleur extends Navire {
+}
+
+class SousMarin extends Navire {
+}
+
+class Torpilleur extends Navire {
+}
+
+abstract class EtatCoup
+
+class Touche extends EtatCoup {
+}
+
+class DansEau extends EtatCoup {
+}
+
+class Coule extends EtatCoup {
+}
+
+abstract class Niveau {
+}
+
+class Debutant extends Niveau {
+}
+
+class Avance extends Niveau {
+}
+
+class ServiceAuthentification {
+    + seConnecterAuServeur()
+}
+
+class GestionModeJeu {
+    + afficherModesJeu()
+    + listerModeDisponible()
+    + initialiserModeMultijoueur()
+    + initialiserModeIADébutant()
+    + initialiserModeIAAvancé()
+}
+
+MoteurJeu "1" *-- "1" ControleurPartie
+MoteurJeu "1" o-- "2" Joueur
+
+ControleurPartie "1" *-- "1" ControleurTour
+ControleurPartie "1" o-- "1" ServiceAuthentification
+ControleurPartie "1" o-- "1" GestionModeJeu
+ControleurPartie "1" --> "0..1" GestionnaireStats
+ControleurPartie "1" --> "0..1" ServiceLeaderboard
+
+ControleurTour "1" *-- "1" GestionnaireGrille
+ControleurTour "1" --> "0..1" Reseau
+ControleurTour -- EtatCoup
+ServiceAuthentification "1" --> "1" Reseau
+
+Joueur "1" o-- "1" Grille
+
+GestionnaireGrille o-- Grille
+GestionnaireStats "1" --> "1" BD
+ServiceLeaderboard "1" --> "1" BD
+
+AdversaireIA "1" --> "1" Niveau
+
+Grille "1" *-- "5" Navire
+Navire "1" *-- "2..5" Case
+
+@enduml

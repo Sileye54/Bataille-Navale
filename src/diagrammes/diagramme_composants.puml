@@ -1,0 +1,82 @@
+@startuml Diagramme_Composants
+title Diagramme de Composants - Bataille Navale
+
+database "Statistiques Joueur\n(SQLite)" as joueurBd
+database "Base de Données Serveur\n(SQLite)" as serveurBd
+interface "ProtocoleTCP" as ProtocoleTCP
+
+component "Application Client" as JoueurApp {
+    port "Port Réseau Client" as portClient
+
+    component "Module Interface" as MUI {
+        [InterfaceUtilisateur] as UI
+    }
+
+    component "Module Logique & Contrôle" as MLC {
+        [GameControleur] as controleur
+        [GestionGrille] as grille
+        [GestionNavires] as navire
+    }
+
+    component "Module Services" as Services {
+        component "GestionIA" as ia
+        [GestionScore] as score
+        [modeSpectateur] as spectateur
+        [GestionReseauClient] as reseauClient
+        [GestionBDClient] as gBdJoueur
+    }
+
+    interface "IaStrategie" as IaStrategie
+    interface "Communication Client" as comClient
+    interface "Stats" as stats
+    interface "Mode" as mode
+    interface "JouerCoups" as jouerCoups
+
+    MLC #-- mode
+    MUI --( stats
+    MLC #-- jouerCoups
+    MUI --( mode
+    MUI --( jouerCoups
+    controleur --> grille
+    MLC --( IaStrategie
+    MLC --( comClient
+    score --> gBdJoueur
+    gBdJoueur --> joueurBd
+    spectateur --> reseauClient
+    grille *-- navire
+    ia #-- IaStrategie
+    score #-- stats
+    reseauClient #-- comClient
+    portClient )-- reseauClient
+}
+
+component "Serveur de Jeu" as ServerApp {
+
+    port "Port Réseau Serveur" as portServeur
+    [GestionReseauServeur] as reseauServeur
+    interface "Communication Serveur" as comServeur
+
+    component "Module Gestion Parties" as MGP {
+        [Matchmaking] as matchmaking
+        [GestionSessions] as sessions
+        [GestionJoueurs] as joueurs
+        [GestionSpectateurs] as spectateurs
+        interface "GererParties" as GererParties
+    }
+
+    [GestionBDServeur] as bdServeur
+    portServeur )-- reseauServeur
+    reseauServeur #-- comServeur
+    MGP --( comServeur
+    matchmaking #-- GererParties
+    sessions --( GererParties
+    sessions *-- joueurs
+    sessions --> spectateurs
+    MGP --> bdServeur
+    bdServeur --> serveurBd
+}
+
+portClient --( ProtocoleTCP : "<<TCP/IP>>"
+portServeur --( ProtocoleTCP : "<<TCP/IP>>"
+
+@enduml

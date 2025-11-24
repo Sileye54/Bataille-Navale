@@ -1,0 +1,69 @@
+@startuml
+actor Joueur
+participant "Contrôleur" as CJ
+participant "GestionnaireGrille" as GG
+participant "Réseau" as Reseau
+participant "IA" as IA
+participant "AdversaireHumain" as Adv
+
+Joueur -> CJ: lancerJeu()
+CJ -> Joueur: afficherMenuPrincipal()
+Joueur -> CJ: choisirModeJeu(mode)
+CJ -> Joueur: confirmationMode(mode)
+
+loop Pour chaque navire
+    Joueur -> CJ: placerNavire(navire, position)
+    CJ -> GG: vérifierPlacementValide(navire, position)
+    alt Placement valide
+        GG --> CJ: placementAccepté
+        CJ -> GG: enregistrerNavire(navire, position)
+        CJ -> Joueur: navirePlacé()
+    else Placement invalide
+        GG --> CJ: erreurPlacement
+        CJ -> Joueur: afficherErreurPlacement()
+    end
+end
+
+CJ -> Joueur: tousNaviresPlacés()
+
+alt Mode IA Débutant
+    CJ -> IA: initialiserIA("débutant")
+    IA --> CJ: IAPrête
+
+    IA --> CJ: preparationIATerminé
+    CJ -> Joueur: IA_prête()
+    CJ -> Joueur: démarrerPartie()
+
+else Mode IA Avancé
+    CJ -> IA: initialiserIA("avancé")
+    IA --> CJ: IAPrête
+    CJ -> IA: placerNaviresIntelligemment()
+    IA -> IA: générerPlacementStratégique()
+    IA --> CJ: placementIATerminé
+    CJ -> Joueur: IA_prête()
+    CJ -> Joueur: démarrerPartie()
+
+else Mode Multijoueur
+    CJ -> Reseau: notifierPlacementTerminé()
+    Reseau -> Adv: adversairePrêt()
+    
+    loop Attente placement adversaire
+        CJ -> Reseau: vérifierStatutAdversaire()
+        Reseau -> Adv: estPrêt()
+        alt Adversaire prêt
+            Adv --> Reseau: placementTerminé
+            Reseau --> CJ: adversairePrêt
+            break
+        else Adversaire en cours
+            Adv --> Reseau: encoreEnPlacement
+            Reseau --> CJ: enAttente
+            CJ -> Joueur: afficherAttenteAdversaire()
+        end
+    end
+    
+    CJ -> Joueur: adversairePrêt()
+    CJ -> Reseau: confirmerDébutPartie()
+    Reseau -> Adv: débutPartieConfirmé()
+    CJ -> Joueur: démarrerPartie()
+end
+@enduml
