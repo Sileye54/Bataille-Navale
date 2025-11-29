@@ -1,26 +1,23 @@
-#import ControleurPartie
-#import JoueurHumain
-#import AdversaireIA
-#import AdversaireHumain
-#import GestionModeJeu
+from ..Controleur import ControleurPartie, GestionModeJeu
+from ..Joueur import *
 
 
 class MoteurJeu:
 
     def __init__(self):
-        #self.controleurPartie = ControleurPartie()
-        #self.joueur = JoueurHumain()
+        self.controleurPartie = ControleurPartie()
+        self.joueur = JoueurHumain()
         self.adversaire = None
-        #self.gestionModeJeu = GestionModeJeu()
+        self.gestionModeJeu = GestionModeJeu()
 
     def choisir_mode(self):
         mode = self.gestionModeJeu.afficherModesJeu()
         if mode == "SOLO":
-            #self.adversaire = AdversaireIA()
+            self.adversaire = AdversaireIA()
             self.gestionModeJeu.initialiserModeIADébutant()
 
         elif mode == "MULTI":
-            #self.adversaire = AdversaireHumain()
+            self.adversaire = AdversaireHumain()
             self.gestionModeJeu.initialiserModeMultijoueur()
 
         elif mode == "SPECTATOR":
