@@ -34,59 +34,37 @@
 
 ---
 
-## 2. Planning sur 4 Semaines (Sprints)
+### SEMAINE 1 (Référence, clôturée)
 
-### SEMAINE 1
-
-**Objectif :** Avoir des classes vides qui communiquent et une fenêtre qui s'ouvre.
-
-| Rôle | Tâches |
-| :--- | :--- |
-| **Mery.** | Créer les classes `Grille`, `Navire`. Coder `verifierPlacementValide`. Créer le schéma BDD. |
-| **Siileye** | Coder le squelette de la boucle de jeu (`MoteurJeu`). Définir les états de partie. |
-| **TomBlob** | Mettre en place un serveur "Echo" simple (socket) pour tester la communication entre 2 scripts. |
-| **Jefferino** | Maquetter les fenêtres (vide). Afficher une grille statique (lignes et colonnes). |
-| **JALON** | *Le code compile sans erreur. On peut lancer une fenêtre vide.* |
+**État :** Squelette du jeu en place, communication réseau basique et première maquette GUI livrés.  
 
 ### SEMAINE 2
 
-**Objectif :** Pouvoir jouer une partie complète seul contre une IA "bête" (random).
+**Objectif :** Partie solo jouable contre IA débutante + base de données opérationnelle.
 
-| Rôle | Tâches |
+| Rôle | Tâches détaillées |
 | :--- | :--- |
-| **Mery.** | Finaliser la logique de placement. Écrire les tests unitaires pour `MoteurJeu`. |
-| **Siileye** | Implémenter le tir (`effectuerTir`), la gestion des tours et la détection "Coulé". IA Débutant (Random). |
-| **TomBlob** | Définir le protocole d'échange (JSON). Réussir à envoyer un tir d'une machine à l'autre (console). |
-| **Jefferino** | Rendre la grille interactive : cliquer sur une case renvoie (x,y) dans la console. Afficher les navires placés. |
-| **JALON** | *Jeu solo fonctionnel (mode console ou GUI basique).* |
+| **Mery.** | Clôturer `Grille`/`Navire` et `verifierPlacementValide`. Valider le schéma SQLite (tables parties, coups, leaderboard) + script de création. Écrire les tests unitaires sur validation de placement et persistance minimale. |
+| **Siileye** | Compléter `MoteurJeu`: gestion des tours, états de partie, fonction `effectuerTir` (Touché/Coulé/À l'eau). Implémenter IA débutante (tir aléatoire non répété). Ajouter tests unitaires pour la boucle de jeu. |
+| **TomBlob** | Finaliser protocole JSON (diagramme de messages). Envoyer/réception d'un tir entre deux clients (socket TCP) avec sérialisation/désérialisation et logs. Gérer un timeout simple côté client. |
+| **Jefferino** | Grille interactive : clic -> coordonnées, placement visuel des navires, feedback de tir (couleurs). Lier les callbacks GUI aux méthodes du contrôleur. |
+| **JALON** | Démo locale : une partie complète en solo (console ou GUI) avec persistance de base en SQLite et tests unitaires verts (placement + boucle de jeu). |
 
 ### SEMAINE 3
 
-**Objectif :** Le mode Multijoueur fonctionne et l'IA devient intelligente.
+**Objectif :** Multijoueur stable, IA avancée et UX finalisée.
 
-| Rôle | Tâches |
+| Rôle | Tâches détaillées |
 | :--- | :--- |
-| **Mery.** | Implémenter la sauvegarde de fin de partie en BDD (`GestionnaireStats`). Tests de non-régression. |
-| **Siileye** | Coder l'IA Avancée (Probabilités ou recherche autour des touches). |
-| **TomBlob** | Intégrer le réseau dans le `MoteurJeu`. Gérer l'attente du tour adverse (blocage/thread). |
-| **Jefferino** | Connecter le GUI au Moteur réel. Afficher les résultats des tirs graphiquement (couleurs/images). |
-| **JALON** | *Mode Multijoueur fonctionnel. Les stats s'enregistrent.* |
-
-### SEMAINE 4
-
-**Objectif :** Assemblage final, correction de bugs et UX.
-
-| Rôle | Tâches |
-| :--- | :--- |
-| **Mery.** | Optimisation du code. Vérification des cas limites (bords de carte). Aide au Jefferino. |
-| **Siileye** | Équilibrage de la difficulté IA. Nettoyage du code mort. |
-| **TomBlob** | Gérer les déconnexions brutales (Message "Adversaire parti"). Aide au Jefferino. |
-| **Jefferino** | Menus de navigation, Écran de victoire/défaite, Affichage du Leaderboard (via Mery.). |
-| **FIN** | *Livraison du projet (Release v1.0).* |
+| **Mery.** | `GestionnaireStats` complet : sauvegarde de fin de partie, lecture du leaderboard, tests de non-régression BD. Optimiser les vérifications de bords/cas limites. |
+| **Siileye** | IA avancée (chasse-cible ou probabilités). Gestion des états réseau dans `MoteurJeu` (verrouillage du tour, synchro des grilles). Nettoyage du code mort. |
+| **TomBlob** | Intégration réseau complète dans `MoteurJeu` (client/serveur ou P2P choisi). Gestion des déconnexions/brutales et message "Adversaire parti". Tests end-to-end réseau (script de validation). |
+| **Jefferino** | Connexion GUI ↔ moteur/réseau : affichage dynamique des tirs/résultats, menus de navigation, écrans victoire/défaite, affichage du leaderboard (appel BD). Ajustements UX (états désactivés, messages d'erreur réseau). |
+| **FIN/JALON** | Build de release jouable : mode multi fonctionnel, stats enregistrées, IA avancée active, parcours utilisateur complet depuis menu jusqu'à fin de partie. |
 
 ---
 
-## 3. Contrats d'Interface (À valider au Jour 1)
+## 3. Contrats d'Interface
 
 Pour éviter les conflits, l'équipe s'engage sur :
 
@@ -131,5 +109,5 @@ Pour éviter les conflits, l'équipe s'engage sur :
 
 3. **Librairies imposées :**
     * GUI : `Tkinter`
-    * BD : `SQLite3` (natif Python).
-    * Test : `unittest` (natif Python).
+    * BD : `SQLite3`
+    * Test : `unittest`
