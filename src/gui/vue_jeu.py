@@ -9,6 +9,9 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.append(str(ROOT_DIR))
 
 from gui.menu import PageMenu
+from gui.choix_ia import PageChoixIA
+from gui.jeu import PageJeu
+
 
 class BatailleNavaleGUI(tk.Tk):
     def __init__(self):
@@ -28,7 +31,7 @@ class BatailleNavaleGUI(tk.Tk):
         container.pack(fill="both", expand=True)
 
         self.pages = {}
-        for Page in (PageMenu,):
+        for Page in (PageMenu, PageChoixIA, PageJeu):
             page = Page(parent=container, controller=self)
             self.pages[Page.__name__] = page
             page.grid(row=0, column=0, sticky="nsew")
@@ -82,6 +85,22 @@ class BatailleNavaleGUI(tk.Tk):
     def afficher_page(self, nom_page: str):
         page = self.pages[nom_page]
         page.tkraise()
+
+    def demarrer_partie_ia(self, difficulte: str):
+        self.mode_partie = "IA"
+        self.difficulte_ia = difficulte
+
+        page_jeu: PageJeu = self.pages["PageJeu"]
+        page_jeu.maj_entete_mode(f"Partie IA - {difficulte}")
+        self.afficher_page("PageJeu")
+
+    def demarrer_partie_multijoueur(self):
+        self.mode_partie = "MULTI"
+        self.difficulte_ia = None
+
+        page_jeu: PageJeu = self.pages["PageJeu"]
+        page_jeu.maj_entete_mode("Mode multijoueur")
+        self.afficher_page("PageJeu")
 
 
 if __name__ == "__main__":
