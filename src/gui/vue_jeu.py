@@ -11,6 +11,7 @@ if str(ROOT_DIR) not in sys.path:
 from gui.menu import PageMenu
 from gui.choix_ia import PageChoixIA
 from gui.jeu import PageJeu
+from gui.choix_multi import PageChoixMulti
 
 
 class BatailleNavaleGUI(tk.Tk):
@@ -31,7 +32,7 @@ class BatailleNavaleGUI(tk.Tk):
         container.pack(fill="both", expand=True)
 
         self.pages = {}
-        for Page in (PageMenu, PageChoixIA, PageJeu):
+        for Page in (PageMenu, PageChoixIA, PageJeu, PageChoixMulti):
             page = Page(parent=container, controller=self)
             self.pages[Page.__name__] = page
             page.grid(row=0, column=0, sticky="nsew")
@@ -102,6 +103,11 @@ class BatailleNavaleGUI(tk.Tk):
         page_jeu.maj_entete_mode("Mode multijoueur")
         self.afficher_page("PageJeu")
 
+    def creer_partie(self):
+        print("Creation de la partie... (non implemente)")
+
+    def rejoindre_partie(self):
+        print("Rejoindre une partie... (non implemente)")
 
 if __name__ == "__main__":
     app = BatailleNavaleGUI()

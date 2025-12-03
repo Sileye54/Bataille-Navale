@@ -43,7 +43,7 @@ class PageMenu(tk.Frame):
             self.frame_contenu,
             image=self.img_multijoueur,
             style="Image.TButton",
-            command=controller.demarrer_partie_multijoueur
+            command=lambda: controller.afficher_page("PageChoixMulti")
         )
         bouton_multi.pack(pady=5)
 
