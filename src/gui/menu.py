@@ -42,7 +42,8 @@ class PageMenu(tk.Frame):
         bouton_multi = ttk.Button(
             self.frame_contenu,
             image=self.img_multijoueur,
-            style="Image.TButton"
+            style="Image.TButton",
+            command=controller.demarrer_partie_multijoueur
         )
         bouton_multi.pack(pady=5)
 
@@ -82,6 +83,5 @@ class PageMenu(tk.Frame):
 
         base_rely = 0.08
         self.frame_contenu.place_configure(rely=base_rely + self._float_offset)
-
 
         self.after(20, self._demarrer_flottement)
