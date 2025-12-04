@@ -66,7 +66,7 @@ class PageConnectionMulti(tk.Frame):
             self.frame_contenu,
             image=self.img_bouton_valider,
             style="Image.TButton",
-            command=self._valider_nom
+            command=lambda: controller.afficher_page("PageAttente")
         )
         bouton_valider.pack(pady=10)
 
