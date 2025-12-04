@@ -50,6 +50,14 @@ class PageJeu(tk.Frame):
 
         self.img_porte_avion_h = tk.PhotoImage(file="src/gui/assets/porte-avion.png")
         self.img_porte_avion_v = tk.PhotoImage(file="src/gui/assets/porte-avion-vertical.png")
+        self.img_croiseur_h = tk.PhotoImage(file="src/gui/assets/croiseur.png")
+        self.img_croiseur_v = tk.PhotoImage(file="src/gui/assets/croiseur_v.png")
+        self.img_contre_torpilleur_h = tk.PhotoImage(file="src/gui/assets/contre_torpilleurs.png")
+        self.img_contre_torpilleur_v = tk.PhotoImage(file="src/gui/assets/contre_torpilleurs_v.png")
+        self.img_sous_marin_h = tk.PhotoImage(file="src/gui/assets/sous-marin.png")
+        self.img_sous_marin_v = tk.PhotoImage(file="src/gui/assets/sous-marin-v.png")
+        self.img_torpilleur_h = tk.PhotoImage(file="src/gui/assets/torpilleur.png")
+        self.img_torpilleur_v = tk.PhotoImage(file="src/gui/assets/torpilleur-v.png")
 
         self.label_mode = ttk.Label(
             frame_top,
@@ -295,16 +303,37 @@ class PageJeu(tk.Frame):
         if self.adversaire.a_perdu():
             self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
 
-    def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int, orientation: str, navire):
+    def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int,
+                        orientation: str, navire):
+        """
+        Dessine un navire (image si connue, sinon cases rectangles).
+        x, y : coordonnées de CASE (0..9)
+        """
+
         if isinstance(navire, PorteAvion):
             img = self.img_porte_avion_h if orientation == "horizontal" else self.img_porte_avion_v
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
 
-        for i in range(navire.taille):
-            cx = x + i if orientation == "horizontal" else x
-            cy = y if orientation == "horizontal" else y + i
-            self._dessiner_case_bateau(canvas, cx, cy)
+        if isinstance(navire, Croiseur):
+            img = self.img_croiseur_h if orientation == "horizontal" else self.img_croiseur_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        
+        if isinstance(navire, ContreTorpilleur):
+            img = self.img_contre_torpilleur_h if orientation == "horizontal" else self.img_contre_torpilleur_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        
+        if isinstance(navire, SousMarin):
+            img = self.img_sous_marin_h if orientation == "horizontal" else self.img_sous_marin_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        
+        if isinstance(navire, Torpilleur):
+            img = self.img_torpilleur_h if orientation == "horizontal" else self.img_torpilleur_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
 
     def _dessiner_case_bateau(self, canvas: tk.Canvas, x, y):
         x0 = x * TAILLE_CASE
@@ -334,7 +363,6 @@ class PageJeu(tk.Frame):
         canvas.create_oval(x0 + 10, y0 + 10, x1 - 10, y1 - 10, fill=fill, outline="")
 
     def _maj_instruction_placement(self):
-        """Met a jour le texte en bas selon l'etat du placement / tir."""
         if self.index_navire_courant >= len(self.navires_a_placer):
             self.controller.phase = "tir"
             self.label_instruction.config(
@@ -353,13 +381,11 @@ class PageJeu(tk.Frame):
         )
 
     def _on_toggle_orientation(self, event=None):
-        """Bascule l'orientation du navire entre horizontal et vertical."""
         if self.orientation_navire == "horizontal":
             self.orientation_navire = "vertical"
         else:
             self.orientation_navire = "horizontal"
 
-        # Met a jour le texte en bas pour rappeler l'orientation
         self._maj_instruction_placement()
 
     def _dessiner_navire_image(self, canvas: tk.Canvas, x: int, y: int,
