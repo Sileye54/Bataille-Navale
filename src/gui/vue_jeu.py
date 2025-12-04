@@ -11,7 +11,7 @@ if str(ROOT_DIR) not in sys.path:
 from gui.menu import PageMenu
 from gui.choix_ia import PageChoixIA
 from gui.jeu import PageJeu
-from gui.choix_multi import PageChoixMulti
+from gui.connection_multi import PageConnectionMulti
 
 
 class BatailleNavaleGUI(tk.Tk):
@@ -32,7 +32,7 @@ class BatailleNavaleGUI(tk.Tk):
         container.pack(fill="both", expand=True)
 
         self.pages = {}
-        for Page in (PageMenu, PageChoixIA, PageJeu, PageChoixMulti):
+        for Page in (PageMenu, PageChoixIA, PageJeu, PageConnectionMulti):
             page = Page(parent=container, controller=self)
             self.pages[Page.__name__] = page
             page.grid(row=0, column=0, sticky="nsew")
