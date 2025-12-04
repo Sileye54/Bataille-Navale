@@ -1,7 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
 
-from equipe4_inf5153_a2025_projet.Joueur.Joueur import Joueur
+from equipe4_inf5153_a2025_projet.Controleur.ControleurPartie import ControleurPartie
+from equipe4_inf5153_a2025_projet.Joueur.AdversaireIA import AdversaireIA
+from equipe4_inf5153_a2025_projet.Joueur.JoueurHumain import JoueurHumain
 from equipe4_inf5153_a2025_projet.Modele.navire import (
     ContreTorpilleur,
     Croiseur,
@@ -21,9 +23,11 @@ class PageJeu(tk.Frame):
         self.controller = controller
         self.configure(bg="#0b1020")
 
-        # Modele de jeu : reutilise Joueur/Grille/Navire du domaine
-        self.joueur = Joueur("Joueur")
-        self.adversaire = Joueur("Adversaire")
+        # Modele de jeu : Joueur/Adversaire + controleur du domaine
+        self.joueur = JoueurHumain("Joueur")
+        self.adversaire = AdversaireIA("IA")
+        self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
+        self.controleur_tour = None  # alimente apres placement
 
         self.navires_a_placer = [
             ("Porte-avion", PorteAvion),
@@ -48,6 +52,7 @@ class PageJeu(tk.Frame):
             file="src/gui/assets/multi_ingame.png"
         )
 
+        # Images des navires
         self.img_porte_avion_h = tk.PhotoImage(file="src/gui/assets/porte-avion.png")
         self.img_porte_avion_v = tk.PhotoImage(file="src/gui/assets/porte-avion-vertical.png")
         self.img_croiseur_h = tk.PhotoImage(file="src/gui/assets/croiseur.png")
@@ -207,6 +212,11 @@ class PageJeu(tk.Frame):
 
         self._maj_instruction_placement()
 
+    def _preparer_adversaire(self):
+        """Place une flotte par defaut pour l'adversaire si absent."""
+        if not self.adversaire.grille.navires:
+            self.adversaire.preparer_navires_defaut()
+
     def maj_entete_mode(self, texte: str):
         t = texte.lower()
         if "debutant" in t:
@@ -282,72 +292,75 @@ class PageJeu(tk.Frame):
         self.index_navire_courant += 1
         self._maj_instruction_placement()
 
+        if self.index_navire_courant >= len(self.navires_a_placer):
+            self._preparer_adversaire()
+            self.controleur_partie.initialiser()
+            self.controleur_tour = self.controleur_partie.controleurTour
+
     def _on_click_plateau_adversaire(self, event):
         if getattr(self.controller, "phase", None) != "tir":
             return
 
         coord = self._coord_case_depuis_event(event)
-        if coord is None:
+        if coord is None or self.controleur_tour is None:
             return
 
         x, y = coord
         try:
-            resultat = self.adversaire.recevoir_tir((x, y))
-            self.joueur.enregistrer_tir((x, y), resultat)
-        except ValueError as exc:
+            resultat = self.controleur_tour.effectuer_tir_joueur((x, y))
+        except (ValueError, RuntimeError) as exc:
             print(f"Tir ignore : {exc}")
             return
 
         self._dessiner_resultat_tir(self.canvas_adversaire, x, y, resultat)
 
-        if self.adversaire.a_perdu():
+        if self.controleur_partie.verifierConditionVictoire():
             self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
+            return
 
-    def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int,
-                        orientation: str, navire):
-        """
-        Dessine un navire (image si connue, sinon cases rectangles).
-        x, y : coordonnées de CASE (0..9)
-        """
+        self._tir_adversaire_auto()
 
+    def _tir_adversaire_auto(self):
+        """Declenche le tour de l'adversaire via le controleur."""
+        if self.controleur_tour is None:
+            return
+        try:
+            position, resultat = self.controleur_tour.traiter_tir_adversaire()
+        except (ValueError, RuntimeError) as exc:
+            print(f"Tir adverse ignore : {exc}")
+            return
+
+        x, y = position
+        self._dessiner_resultat_tir(self.canvas_joueur, x, y, resultat)
+
+        if self.controleur_partie.verifierConditionVictoire():
+            self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
+
+    def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int, orientation: str, navire):
+        """Dessine un navire pose (image si disponible)."""
         if isinstance(navire, PorteAvion):
             img = self.img_porte_avion_h if orientation == "horizontal" else self.img_porte_avion_v
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
-
         if isinstance(navire, Croiseur):
             img = self.img_croiseur_h if orientation == "horizontal" else self.img_croiseur_v
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
-        
         if isinstance(navire, ContreTorpilleur):
             img = self.img_contre_torpilleur_h if orientation == "horizontal" else self.img_contre_torpilleur_v
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
-        
         if isinstance(navire, SousMarin):
             img = self.img_sous_marin_h if orientation == "horizontal" else self.img_sous_marin_v
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
-        
         if isinstance(navire, Torpilleur):
             img = self.img_torpilleur_h if orientation == "horizontal" else self.img_torpilleur_v
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
 
-    def _dessiner_case_bateau(self, canvas: tk.Canvas, x, y):
-        x0 = x * TAILLE_CASE
-        y0 = y * TAILLE_CASE
-        x1 = x0 + TAILLE_CASE
-        y1 = y0 + TAILLE_CASE
-
-        canvas.create_rectangle(
-            x0, y0, x1, y1,
-            fill="#1e293b",
-            outline="#e5e7eb"
-        )
-
     def _dessiner_resultat_tir(self, canvas: tk.Canvas, x: int, y: int, resultat: str):
+        """Affiche le resultat d'un tir sur une case."""
         x0 = x * TAILLE_CASE
         y0 = y * TAILLE_CASE
         x1 = x0 + TAILLE_CASE
@@ -390,7 +403,9 @@ class PageJeu(tk.Frame):
 
     def _dessiner_navire_image(self, canvas: tk.Canvas, x: int, y: int,
                                orientation: str, image: tk.PhotoImage):
-
+        """
+        Dessine un navire complet (image) sur la grille a partir de la case (x, y).
+        """
         x0 = x * TAILLE_CASE
         y0 = y * TAILLE_CASE
 
