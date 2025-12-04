@@ -1,15 +1,22 @@
 class GestionModeJeu:
-    def __init__ (self):
-        pass
-    
+    def __init__(self, mode_force: str | None = None):
+        self.mode_force = mode_force
+        self.mode_courant: str | None = None
+
+    def afficherModesJeu(self):
+        return self.mode_force or "SOLO"
+
     def listerModesDisponibles(self):
-        pass
-    
+        return ["SOLO", "MULTI", "SPECTATOR"]
+
     def initialiserModeMultijoueur(self):
-        pass
-    
+        self.mode_courant = "MULTI"
+
     def initialiserModeIADebutant(self):
-        pass
-    
+        self.mode_courant = "SOLO_IA_DEBUTANT"
+
     def initialiserModeIAAvance(self):
-        pass
+        self.mode_courant = "SOLO_IA_AVANCE"
+
+    def initialiserModeSpectateur(self):
+        self.mode_courant = "SPECTATOR"
