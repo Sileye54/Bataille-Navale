@@ -1,0 +1,389 @@
+import tkinter as tk
+from tkinter import ttk
+
+from equipe4_inf5153_a2025_projet.Controleur.ControleurPartie import ControleurPartie
+from equipe4_inf5153_a2025_projet.Reseau.Client import Client
+from equipe4_inf5153_a2025_projet.Joueur.JoueurHumain import JoueurHumain
+from equipe4_inf5153_a2025_projet.Joueur.AdversaireHumain import AdversaireHumain
+from equipe4_inf5153_a2025_projet.Modele.navire import (
+    ContreTorpilleur,
+    Croiseur,
+    PorteAvion,
+    SousMarin,
+    Torpilleur,
+)
+
+NB_LIGNES = 10
+NB_COLONNES = 10
+TAILLE_CASE = 40
+
+class PageJeuMulti(tk.Frame):
+    def __init__(self, parent, controller):
+        super().__init__(parent)
+        self.controller = controller
+        self.configure(bg="#0b1020")
+        self.client = None
+        self.player_name = self.controller.nom
+
+        self.joueur = JoueurHumain(self.player_name)
+        self.adversaire = None
+        self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
+        self.controleur_tour = None
+
+        self.navires_a_placer = [
+            ("Porte-avion", PorteAvion),
+            ("Croiseur", Croiseur),
+            ("Contre-torpilleur", ContreTorpilleur),
+            ("Sous-marin", SousMarin),
+            ("Torpilleur", Torpilleur),
+        ]
+        self.index_navire_courant = 0
+        self.orientation_navire = "horizontal"
+
+        self._load_images()
+        self._create_ui()
+
+        self.controller.phase = "placement"
+
+    def init_client(self, client: Client):
+        self.client = client
+        self.client.set_transfer(self._process_response)
+
+    def _process_response(self, response):
+        action = response.get("type")
+        data = response.get("data")
+
+        if action == "SHOOT":
+            # client receives a shot from the other player, then needs to process logic to see if it hits hir/her board
+            position = tuple(data["position"])
+            print(f"L'adversaire a tiré sur {position}")
+            
+            resultat = self.joueur.recevoir_tir(position)
+            self.after(0, self.update_adversaire_tir, position, resultat)
+            if self.controleur_partie.verifierConditionVictoireMulti():
+                print("Vous avez perdu.")
+                self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
+                self.controller.phase = "finished"
+                self.client.finPartie()
+            self.client.resultatTir(position, resultat)
+            return
+
+        elif action == "JOIN_AS_SPECTATOR":
+            # if any player receives this, a player is spectating their game (increment counter?)
+            print(f"Un spectateur a rejoint la partie.")
+            return
+        
+        elif action == "START":
+            # both players receive this message after safe connection / matchmaking, safe to start game loop
+            opponent_name = data["opponent"]
+            self.adversaire = AdversaireHumain(opponent_name)
+            print(f"La partie peut commencer, l'adversaire est {data['opponent']}.")
+            self.controleur_partie.initialiserAdversaireHumain(self.adversaire)
+            self.controleur_partie.initialiser()
+            self.controleur_tour = self.controleur_partie.controleurTour
+            self.controller.phase = "waiting"
+            return
+
+        # if client receives game_over, client is winner. sends request if final hit and all ship are down
+        elif action == "GAME_OVER":
+            print("Vous avez gagné !")
+            self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
+            self.controleur_partie.terminerPartie()
+            self.controller.phase = "finished"
+            return
+
+        elif action == "RESULT":
+            position = data["position"]
+            resultat = data["resultat"]
+            
+            if (position and resultat):
+                self.after(0, self._dessiner_resultat_tir, self.canvas_adversaire, *position, resultat)
+                self.controller.phase = "waiting"
+                self.client.finTour()
+            return
+
+        elif action == "OPPONENT_LEFT":
+            print("Le joueur adverse s'est déconnecté. Vous gagnez par défaut.")
+            self.conrtoller.phase = "finished"
+            return
+
+        elif action == "YOUR_TURN":
+            print("C'est votre tour !")
+            self.controller.phase = "tir"
+            return
+        
+        else:
+            print(f"Message inconnu du serveur : {response}")
+
+    def _load_images(self):
+        self.img_cadre_plateau = tk.PhotoImage(file="src/gui/assets/plateau_cadre.png")
+        self.cadre_w = self.img_cadre_plateau.width()
+        self.cadre_h = self.img_cadre_plateau.height()
+
+        self.grille_w = NB_COLONNES * TAILLE_CASE
+        self.grille_h = NB_LIGNES * TAILLE_CASE
+
+        self.offset_x = (self.cadre_w - self.grille_w) // 2
+        self.offset_y = (self.cadre_h - self.grille_h) // 2
+
+        self.img_plateau_joueur = tk.PhotoImage(file="src/gui/assets/plateau_joueur.png")
+        self.img_plateau_adv = tk.PhotoImage(file="src/gui/assets/plateau_adverse.png")
+        
+        self.img_porte_avion_h = tk.PhotoImage(file="src/gui/assets/porte-avion.png")
+        self.img_porte_avion_v = tk.PhotoImage(file="src/gui/assets/porte-avion-vertical.png")
+        self.img_croiseur_h = tk.PhotoImage(file="src/gui/assets/croiseur.png")
+        self.img_croiseur_v = tk.PhotoImage(file="src/gui/assets/croiseur_v.png")
+        self.img_contre_torpilleur_h = tk.PhotoImage(file="src/gui/assets/contre_torpilleurs.png")
+        self.img_contre_torpilleur_v = tk.PhotoImage(file="src/gui/assets/contre_torpilleurs_v.png")
+        self.img_sous_marin_h = tk.PhotoImage(file="src/gui/assets/sous-marin.png")
+        self.img_sous_marin_v = tk.PhotoImage(file="src/gui/assets/sous-marin-v.png")
+        self.img_torpilleur_h = tk.PhotoImage(file="src/gui/assets/torpilleur.png")
+        self.img_torpilleur_v = tk.PhotoImage(file="src/gui/assets/torpilleur-v.png")
+
+    def _create_ui(self):
+        frame_plateaux = ttk.Frame(self, padding=10)
+        frame_plateaux.pack(fill=tk.BOTH, expand=True)
+
+        self.label_instruction = tk.Label(self, text="Placez vos navires", bg="#0b1020", fg="white")
+        self.label_instruction.pack(pady=5)
+
+        # === Player board ===
+        plateau_joueur_container = ttk.Frame(frame_plateaux, padding=10)
+        plateau_joueur_container.pack(side=tk.LEFT, expand=True, fill=tk.BOTH, padx=10, pady=10)
+        label_plateau_joueur = tk.Label(
+            plateau_joueur_container,
+            image=self.img_plateau_joueur,
+            bg="#0b1020",
+            borderwidth=0,
+            highlightthickness=0
+        )
+        label_plateau_joueur.pack(pady=(0, 5))
+
+        cadre_canvas_joueur = tk.Canvas(
+            plateau_joueur_container,
+            width=self.cadre_w,
+            height=self.cadre_h,
+            bg="#0b1020",
+            highlightthickness=0,
+            borderwidth=0
+        )
+        cadre_canvas_joueur.pack()
+        cadre_canvas_joueur.create_image(self.cadre_w // 2, self.cadre_h // 2, image=self.img_cadre_plateau)
+
+        self.canvas_joueur = tk.Canvas(
+            cadre_canvas_joueur,
+            width=self.grille_w,
+            height=self.grille_h,
+            bg="#0f172a",
+            highlightthickness=0,
+            borderwidth=0
+        )
+        cadre_canvas_joueur.create_window(
+            self.offset_x + self.grille_w // 2,
+            self.offset_y + self.grille_h // 2,
+            window=self.canvas_joueur
+        )
+        self._dessiner_grille(self.canvas_joueur)
+        self.canvas_joueur.bind("<Button-1>", self._on_click_plateau_joueur)
+
+        # === Opponent board ===
+        plateau_adv_container = ttk.Frame(frame_plateaux, padding=10)
+        plateau_adv_container.pack(side=tk.RIGHT, expand=True, fill=tk.BOTH, padx=10, pady=10)
+        label_plateau_adv = tk.Label(
+            plateau_adv_container,
+            image=self.img_plateau_adv,
+            bg="#0b1020",
+            borderwidth=0,
+            highlightthickness=0
+        )
+        label_plateau_adv.pack(pady=(0, 5))
+
+        cadre_canvas_adv = tk.Canvas(
+            plateau_adv_container,
+            width=self.cadre_w,
+            height=self.cadre_h,
+            bg="#0b1020",
+            highlightthickness=0,
+            borderwidth=0
+        )
+        cadre_canvas_adv.pack()
+        cadre_canvas_adv.create_image(self.cadre_w // 2, self.cadre_h // 2, image=self.img_cadre_plateau)
+
+        self.canvas_adversaire = tk.Canvas(
+            cadre_canvas_adv,
+            width=self.grille_w,
+            height=self.grille_h,
+            bg="#0f172a",
+            highlightthickness=0,
+            borderwidth=0
+        )
+        cadre_canvas_adv.create_window(
+            self.offset_x + self.grille_w // 2,
+            self.offset_y + self.grille_h // 2,
+            window=self.canvas_adversaire
+        )
+        self._dessiner_grille(self.canvas_adversaire)
+        self.canvas_adversaire.bind("<Button-1>", self._on_click_plateau_adversaire)
+        self.bind_all("<Key-r>", self._on_toggle_orientation)
+
+    def _dessiner_grille(self, canvas: tk.Canvas):
+        for col in range(NB_COLONNES + 1):
+            x = col * TAILLE_CASE
+            canvas.create_line(x, 0, x, NB_LIGNES * TAILLE_CASE, fill="#64748b")
+        for lig in range(NB_LIGNES + 1):
+            y = lig * TAILLE_CASE
+            canvas.create_line(0, y, NB_COLONNES * TAILLE_CASE, y, fill="#64748b")
+
+    def _coord_case_depuis_event(self, event):
+        col = event.x // TAILLE_CASE
+        lig = event.y // TAILLE_CASE
+        if 0 <= col < NB_COLONNES and 0 <= lig < NB_LIGNES:
+            return col, lig
+        return None
+
+    def _on_click_plateau_joueur(self, event):
+        if self.controller.phase != "placement":
+            return
+
+        coord = self._coord_case_depuis_event(event)
+        if coord is None:
+            return
+
+        if self.index_navire_courant >= len(self.navires_a_placer):
+            return
+
+        x, y = coord
+        nom, navire_cls = self.navires_a_placer[self.index_navire_courant]
+        navire = navire_cls()
+        positions = [(x+i, y) if self.orientation_navire=="horizontal" else (x, y+i) for i in range(navire.taille)]
+
+        if any(cx<0 or cy<0 or cx>=NB_COLONNES or cy>=NB_LIGNES for cx, cy in positions):
+            print(f"Placement invalide pour {nom}")
+            return
+
+        try:
+            self.joueur.placer_navire(navire, positions)
+        except ValueError as exc:
+            print(f"Placement invalide pour {nom}: {exc}")
+            return
+
+        self._dessiner_navire(self.canvas_joueur, x, y, self.orientation_navire, navire)
+        self.index_navire_courant += 1
+
+        if self.index_navire_courant >= len(self.navires_a_placer):
+            self.controller.phase = "waiting"
+            self.client.pretAJouer()
+
+    def _on_click_plateau_adversaire(self, event):
+        if self.controller.phase != "tir" or self.controleur_partie.partieTerminee():
+            return
+        print("clicked on plateau adversaire, tir phase")
+
+        coord = self._coord_case_depuis_event(event)
+        if coord is None or self.controleur_tour is None:
+            print(coord, self.controleur_tour)
+            return
+
+        x, y = coord
+        try:
+            self.controleur_tour.tir_contre_humain(tuple[x,y])
+            print("after validation")
+            self.client.tir([x, y])  # send shot to server
+            print("after tir shot sent to server")
+            self.controller.phase = "waiting"
+        except Exception as e:
+            print(f"Erreur lors du tir: {e}")
+
+    def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int, orientation: str, navire):
+        """Dessine un navire pose (image si disponible)."""
+        if isinstance(navire, PorteAvion):
+            img = self.img_porte_avion_h if orientation == "horizontal" else self.img_porte_avion_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        if isinstance(navire, Croiseur):
+            img = self.img_croiseur_h if orientation == "horizontal" else self.img_croiseur_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        if isinstance(navire, ContreTorpilleur):
+            img = self.img_contre_torpilleur_h if orientation == "horizontal" else self.img_contre_torpilleur_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        if isinstance(navire, SousMarin):
+            img = self.img_sous_marin_h if orientation == "horizontal" else self.img_sous_marin_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+        if isinstance(navire, Torpilleur):
+            img = self.img_torpilleur_h if orientation == "horizontal" else self.img_torpilleur_v
+            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return
+
+    def update_adversaire_tir(self, position, resultat):
+        """Update player's board when opponent fires."""
+        x, y = position
+        if resultat == "A_L_EAU":
+            fill = "#38bdf8"
+        elif resultat == "TOUCHE":
+            fill = "#ef4444"
+        else:
+            fill = "#b91c1c"
+        self.canvas_joueur.create_oval(
+            x*TAILLE_CASE + 10, y*TAILLE_CASE + 10,
+            x*TAILLE_CASE + TAILLE_CASE - 10, y*TAILLE_CASE + TAILLE_CASE - 10,
+            fill=fill, outline=""
+    )
+
+    def _dessiner_resultat_tir(self, canvas: tk.Canvas, x: int, y: int, resultat: str):
+        """Affiche le resultat d'un tir sur une case."""
+        x0 = x * TAILLE_CASE
+        y0 = y * TAILLE_CASE
+        x1 = x0 + TAILLE_CASE
+        y1 = y0 + TAILLE_CASE
+        
+        if resultat == "A_L_EAU":
+            fill = "#38bdf8"
+        elif resultat == "TOUCHE":
+            fill = "#ef4444"
+        else:
+            fill = "#b91c1c"
+            
+        canvas.create_oval(x0 + 10, y0 + 10, x1 - 10, y1 - 10, fill=fill, outline="")
+
+    def _maj_instruction_placement(self):
+        if self.index_navire_courant >= len(self.navires_a_placer):
+            self.controller.phase = "tir"
+            self.label_instruction.config(
+                text="Phase de tir : cliquez sur le plateau adverse pour tirer."
+            )
+            return
+        nom, navire_cls = self.navires_a_placer[self.index_navire_courant]
+        longueur = navire_cls().taille
+        ori = "horizontal" if self.orientation_navire == "horizontal" else "vertical"
+        self.label_instruction.config(
+            text=(
+                f"Placement : {nom} ({longueur} cases) - "
+                f"Orientation : {ori} (cliquez sur R pour changer l'orientation)."
+            )
+        )
+
+    def _on_toggle_orientation(self, event=None):
+        if self.orientation_navire == "horizontal":
+            self.orientation_navire = "vertical"
+        else:
+            self.orientation_navire = "horizontal"
+            
+        self._maj_instruction_placement()
+
+    def _dessiner_navire_image(self, canvas: tk.Canvas, x: int, y: int,
+                                orientation: str, image: tk.PhotoImage):
+        """
+        Dessine un navire complet (image) sur la grille a partir de la case (x, y).
+        """
+        x0 = x * TAILLE_CASE
+        y0 = y * TAILLE_CASE
+        
+        canvas.create_image(
+            x0,
+            y0,
+            image=image,
+            anchor="nw"
+        )

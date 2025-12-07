@@ -13,6 +13,7 @@ from gui.choix_ia import PageChoixIA
 from gui.jeu import PageJeu
 from gui.connection_multi import PageConnectionMulti
 from gui.attente import PageAttente
+from gui.jeu_multi import PageJeuMulti
 
 
 
@@ -23,6 +24,7 @@ class BatailleNavaleGUI(tk.Tk):
         self.mode_partie = None
         self.difficulte_ia = None
 
+        self.nom = None
         self.phase = "placement"
         self.title("Bataille navale")
         self.geometry("1020x780")
@@ -35,7 +37,7 @@ class BatailleNavaleGUI(tk.Tk):
         container.pack(fill="both", expand=True)
 
         self.pages = {}
-        for Page in (PageMenu, PageChoixIA, PageJeu, PageConnectionMulti, PageAttente):
+        for Page in (PageMenu, PageChoixIA, PageJeu, PageConnectionMulti, PageAttente, PageJeuMulti):
             page = Page(parent=container, controller=self)
             self.pages[Page.__name__] = page
             page.grid(row=0, column=0, sticky="nsew")
