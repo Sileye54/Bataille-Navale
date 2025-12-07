@@ -24,6 +24,12 @@ class ControleurPartie:
             raise ValueError("Les joueurs doivent etre initialises avant de demarrer la partie")
         self.controleurTour = ControleurTour(self.joueur, self.adversaire)
         self.etat_partie = EtatPartie.EN_COURS
+        
+    def initialiserAdversaireHumain(self, adverse : Joueur):
+        if not self.adversaire:
+            self.adversaire = adverse
+        else:
+            raise ValueError("Erreur avec la création de l'adversaire dans le controleur")
 
     def verifierConditionVictoire(self) -> bool:
         if not self.joueur or not self.adversaire:
@@ -38,9 +44,21 @@ class ControleurPartie:
             return True
         return False
 
+    def verifierConditionVictoireMulti(self) -> bool:
+        if not self.joueur:
+            return False
+        if self.joueur.a_perdu():
+            self.gagnant = self.adversaire
+            self.etat_partie = EtatPartie.TERMINEE
+            return True
+        return False
+
     def terminerPartie(self) -> None:
         if self.etat_partie != EtatPartie.TERMINEE:
             self.etat_partie = EtatPartie.TERMINEE
+
+    def partieTerminee(self) -> bool:
+        return self.etat_partie == EtatPartie.TERMINEE
 
     # Methodes placeholders pour l'interface future
     def initialiserIA(self, niveau):
