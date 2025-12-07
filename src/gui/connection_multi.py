@@ -1,11 +1,15 @@
 import tkinter as tk
 from tkinter import ttk
 
+from equipe4_inf5153_a2025_projet.Reseau.Client import Client
+
 class PageConnectionMulti(tk.Frame):
     def __init__(self, parent, controller):
         super().__init__(parent)
         self.controller = controller
         self.configure(bg="#0b1020")
+        
+        self.client = None
 
         self.frame_contenu = ttk.Frame(self, style="TFrame")
         self.frame_contenu.place(relx=0.5, rely=0.15, anchor="n")
@@ -66,8 +70,7 @@ class PageConnectionMulti(tk.Frame):
             self.frame_contenu,
             image=self.img_bouton_valider,
             style="Image.TButton",
-            command=lambda: controller.afficher_page("PageAttente")
-        )
+            command=self._valider_nom)
         bouton_valider.pack(pady=10)
 
         self.img_retour_menu = tk.PhotoImage(file="src/gui/assets/retour_menu.png")
@@ -84,13 +87,30 @@ class PageConnectionMulti(tk.Frame):
 
         self._demarrer_flottement()
 
+    def _process_server_message(self, message):
+        if message.get("type") == "PLACE_BOATS":
+            print("in place boats")
+            page = self.controller.pages["PageJeuMulti"]
+            page.init_client(self.controller.client)
+            print("after client")
+            self.controller.afficher_page("PageJeuMulti")
+            
+
     def _valider_nom(self):
         nom = self.var_nom.get().strip()
         if not nom:
             return
+        
+        self.controller.afficher_page("PageAttente")
 
         self.controller.nom_utilisateur_multi = nom
         print("Nom choisi pour le multijoueur :", nom)
+        
+        self.controller.client = Client()
+        self.controller.client.set_transfer(self._process_server_message)
+        self.controller.client.connectionServeur()
+        self.controller.name = nom
+        self.controller.client.rejoindrePartie(nom)
         
     def _demarrer_flottement(self):
         amplitude = 0.01
