@@ -1,9 +1,17 @@
 from __future__ import annotations
 
+import random
 from typing import Iterable, Set, Tuple
 
 from ..Modele.grille import Grille
-from ..Modele.navire import Navire, Torpilleur, SousMarin
+from ..Modele.navire import (
+    ContreTorpilleur,
+    Croiseur,
+    Navire,
+    PorteAvion,
+    SousMarin,
+    Torpilleur,
+)
 
 Coordonnee = Tuple[int, int]
 
@@ -43,5 +51,37 @@ class Joueur:
     def preparer_navires_defaut(self) -> None:
         if self.grille.navires:
             return
-        self.placer_navire(Torpilleur(), [(0, 0), (1, 0)])
-        self.placer_navire(SousMarin(), [(3, 3), (3, 4), (3, 5)])
+        flotte = [
+            PorteAvion(),
+            Croiseur(),
+            ContreTorpilleur(),
+            SousMarin(),
+            Torpilleur(),
+        ]
+        random.shuffle(flotte)
+
+        for navire in flotte:
+            if navire.taille > self.taille_grille:
+                raise ValueError("La grille est trop petite pour placer la flotte par defaut")
+
+            place = False
+            for _ in range(200):
+                orientation = random.choice(["horizontal", "vertical"])
+                if orientation == "horizontal":
+                    x = random.randint(0, self.taille_grille - navire.taille)
+                    y = random.randint(0, self.taille_grille - 1)
+                    positions = [(x + i, y) for i in range(navire.taille)]
+                else:
+                    x = random.randint(0, self.taille_grille - 1)
+                    y = random.randint(0, self.taille_grille - navire.taille)
+                    positions = [(x, y + i) for i in range(navire.taille)]
+
+                try:
+                    self.placer_navire(navire, positions)
+                    place = True
+                    break
+                except ValueError:
+                    continue
+
+            if not place:
+                raise RuntimeError("Impossible de placer la flotte par defaut sur la grille")
