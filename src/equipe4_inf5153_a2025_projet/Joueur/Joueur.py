@@ -40,7 +40,7 @@ class Joueur:
             return "A_L_EAU"
         return resultat
 
-    def enregistrer_tir(self, position: Coordonnee, resultat: str) -> None:
+    def enregistrer_tir(self, position: Coordonnee) -> None:
         if position in self.tirs_effectues:
             raise ValueError("Ce tir a deja ete effectue par ce joueur")
         self.tirs_effectues.add(position)
