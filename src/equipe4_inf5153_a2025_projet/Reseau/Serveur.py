@@ -5,7 +5,7 @@ import random
 
 class Serveur:
     def __init__(self):
-        self.HOST = "127.0.0.1"
+        self.HOST = "0.0.0.0"
         self.PORT = 5555
         self.clients = {}
         self.serveur = None
