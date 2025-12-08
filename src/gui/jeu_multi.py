@@ -103,7 +103,8 @@ class PageJeuMulti(tk.Frame):
             return
 
         elif action == "OPPONENT_LEFT":
-            print("Le joueur adverse s'est déconnecté. Vous gagnez par défaut.")
+            self.label_instruction.config(text="Le joueur adverse s'est déconnecté. Vous gagnez par défaut.")
+            self.controleur_partie.terminerPartie()
             self.conrtoller.phase = "finished"
             return
 
