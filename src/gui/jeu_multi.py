@@ -56,12 +56,10 @@ class PageJeuMulti(tk.Frame):
         if action == "SHOOT":
             # client receives a shot from the other player, then needs to process logic to see if it hits hir/her board
             position = tuple(data["position"])
-            print(f"L'adversaire a tiré sur {position}")
             
             resultat = self.joueur.recevoir_tir(position)
             self.after(0, self.update_adversaire_tir, position, resultat)
             if self.controleur_partie.verifierConditionVictoireMulti():
-                print("Vous avez perdu.")
                 self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
                 self.controller.phase = "finished"
                 self.client.finPartie()
@@ -70,14 +68,13 @@ class PageJeuMulti(tk.Frame):
 
         elif action == "JOIN_AS_SPECTATOR":
             # if any player receives this, a player is spectating their game (increment counter?)
-            print(f"Un spectateur a rejoint la partie.")
+            # TODO
             return
         
         elif action == "START":
             # both players receive this message after safe connection / matchmaking, safe to start game loop
             opponent_name = data["opponent"]
             self.adversaire = AdversaireHumain(opponent_name)
-            print(f"La partie peut commencer, l'adversaire est {data['opponent']}.")
             self.controleur_partie.initialiserAdversaireHumain(self.adversaire)
             self.controleur_partie.initialiser()
             self.controleur_tour = self.controleur_partie.controleurTour
@@ -86,7 +83,6 @@ class PageJeuMulti(tk.Frame):
 
         # if client receives game_over, client is winner. sends request if final hit and all ship are down
         elif action == "GAME_OVER":
-            print("Vous avez gagné !")
             self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
             self.controleur_partie.terminerPartie()
             self.controller.phase = "finished"
@@ -105,11 +101,10 @@ class PageJeuMulti(tk.Frame):
         elif action == "OPPONENT_LEFT":
             self.label_instruction.config(text="Le joueur adverse s'est déconnecté. Vous gagnez par défaut.")
             self.controleur_partie.terminerPartie()
-            self.conrtoller.phase = "finished"
+            self.controller.phase = "finished"
             return
 
         elif action == "YOUR_TURN":
-            print("C'est votre tour !")
             self.controller.phase = "tir"
             return
         
@@ -278,19 +273,15 @@ class PageJeuMulti(tk.Frame):
     def _on_click_plateau_adversaire(self, event):
         if self.controller.phase != "tir" or self.controleur_partie.partieTerminee():
             return
-        print("clicked on plateau adversaire, tir phase")
 
         coord = self._coord_case_depuis_event(event)
         if coord is None or self.controleur_tour is None:
-            print(coord, self.controleur_tour)
             return
 
         x, y = coord
         try:
             self.controleur_tour.tir_contre_humain(tuple[x,y])
-            print("after validation")
             self.client.tir([x, y])  # send shot to server
-            print("after tir shot sent to server")
             self.controller.phase = "waiting"
         except Exception as e:
             print(f"Erreur lors du tir: {e}")
