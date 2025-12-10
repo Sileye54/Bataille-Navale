@@ -23,11 +23,10 @@ class PageJeu(tk.Frame):
         self.controller = controller
         self.configure(bg="#0b1020")
 
-        # Modele de jeu : Joueur/Adversaire + controleur du domaine
         self.joueur = JoueurHumain("Joueur")
         self.adversaire = AdversaireIA("IA")
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
-        self.controleur_tour = None  # alimente apres placement
+        self.controleur_tour = None 
 
         self.navires_a_placer = [
             ("Porte-avion", PorteAvion),
@@ -37,7 +36,7 @@ class PageJeu(tk.Frame):
             ("Torpilleur", Torpilleur),
         ]
         self.index_navire_courant = 0
-        self.orientation_navire = "horizontal"  # bascule avec la touche R
+        self.orientation_navire = "horizontal"
 
         frame_top = ttk.Frame(self, padding=10)
         frame_top.pack(side=tk.TOP, fill=tk.X)
@@ -51,6 +50,25 @@ class PageJeu(tk.Frame):
         self.img_mode_multi = tk.PhotoImage(
             file="src/gui/assets/multi_ingame.png"
         )
+
+        # Animation frames
+        self.frames_splash = [
+            tk.PhotoImage(file="src/gui/assets/splash.gif", format=f"gif -index {i}")
+            for i in range(50)
+        ]
+        self.frames_explosion = [
+            tk.PhotoImage(file="src/gui/assets/explosion.gif", format=f"gif -index {i}")
+            for i in range(24)
+        ]
+        self.frames_eau = [
+            tk.PhotoImage(file="src/gui/assets/eau.gif", format=f"gif -index {i}")
+            for i in range(38)
+        ]
+        self.frames_feu = [
+            tk.PhotoImage(file="src/gui/assets/feu.gif", format=f"gif -index {i}")
+            for i in range(24)
+        ]
+
 
         # Images des navires
         self.img_porte_avion_h = tk.PhotoImage(file="src/gui/assets/porte-avion.png")
@@ -196,7 +214,6 @@ class PageJeu(tk.Frame):
         self._dessiner_grille(self.canvas_adversaire)
         self.canvas_adversaire.bind("<Button-1>", self._on_click_plateau_adversaire)
 
-        # Label d'instruction en bas de la page
         self.label_instruction = ttk.Label(
             self,
             text="",
@@ -208,7 +225,10 @@ class PageJeu(tk.Frame):
         self.canvas_joueur.bind("<Button-1>", self._on_click_plateau_joueur)
         self.canvas_adversaire.bind("<Button-1>", self._on_click_plateau_adversaire)
 
-        self.bind_all("<Key-r>", self._on_toggle_orientation)
+        # Bind sur la fenêtre principale (root)
+        self.controller.bind("<r>", self._on_toggle_orientation)
+        self.controller.bind("<R>", self._on_toggle_orientation)
+
 
         self._maj_instruction_placement()
 
@@ -219,9 +239,9 @@ class PageJeu(tk.Frame):
 
     def maj_entete_mode(self, texte: str):
         t = texte.lower()
-        if "debutant" in t:
+        if "débutant" in t:
             img = self.img_mode_debutant
-        elif "avancee" in t:
+        elif "avancée" in t:
             img = self.img_mode_avancee
         elif "multijoueur" in t:
             img = self.img_mode_multi
@@ -360,20 +380,39 @@ class PageJeu(tk.Frame):
             return
 
     def _dessiner_resultat_tir(self, canvas: tk.Canvas, x: int, y: int, resultat: str):
-        """Affiche le resultat d'un tir sur une case."""
         x0 = x * TAILLE_CASE
         y0 = y * TAILLE_CASE
         x1 = x0 + TAILLE_CASE
         y1 = y0 + TAILLE_CASE
 
-        if resultat == "A_L_EAU":
-            fill = "#38bdf8"
-        elif resultat == "TOUCHE":
-            fill = "#ef4444"
-        else:
-            fill = "#b91c1c"
+        cx = (x0 + x1) // 2
+        cy = (y0 + y1) // 2 - 5  # petit offset vers le haut
 
-        canvas.create_oval(x0 + 10, y0 + 10, x1 - 10, y1 - 10, fill=fill, outline="")
+        if resultat == "A_L_EAU":
+            # 1) animation de splash, puis
+            # 2) quand elle est finie, eau animée en boucle
+            self._jouer_animation(
+                canvas,
+                self.frames_splash,
+                cx, cy,
+                on_finish=lambda: self._jouer_animation_infini(
+                    canvas, self.frames_eau, cx, cy
+                )
+            )
+
+        elif resultat in ("TOUCHE", "COULE"):
+            # 1) explosion courte
+            # 2) à la fin, feu qui brûle en boucle
+            self._jouer_animation(
+                canvas,
+                self.frames_explosion,
+                cx, cy,
+                on_finish=lambda: self._jouer_animation_infini(
+                    canvas, self.frames_feu, cx, cy
+                )
+            )
+
+
 
     def _maj_instruction_placement(self):
         if self.index_navire_courant >= len(self.navires_a_placer):
@@ -398,7 +437,6 @@ class PageJeu(tk.Frame):
             self.orientation_navire = "vertical"
         else:
             self.orientation_navire = "horizontal"
-
         self._maj_instruction_placement()
 
     def _dessiner_navire_image(self, canvas: tk.Canvas, x: int, y: int,
@@ -415,3 +453,49 @@ class PageJeu(tk.Frame):
             image=image,
             anchor="nw"
         )
+
+    def _jouer_animation(self, canvas: tk.Canvas, frames, cx: int, cy: int,
+                         delay_ms: int = 60, on_finish=None):
+        """
+        Joue une petite animation (liste de frames PhotoImage) au centre (cx, cy)
+        sur le canvas donné, puis s'efface à la fin.
+        Si on_finish est fourni, il est appelé à la fin de l'animation.
+        """
+        if not frames:
+            if on_finish is not None:
+                on_finish()
+            return
+
+        item_id = canvas.create_image(cx, cy, image=frames[0])
+
+        def _step(i: int):
+            if i >= len(frames):
+                # Fin d'animation → on retire l'image
+                canvas.delete(item_id)
+                # Puis on déclenche éventuellement la suite
+                if on_finish is not None:
+                    on_finish()
+                return
+
+            canvas.itemconfig(item_id, image=frames[i])
+            canvas.after(delay_ms, lambda: _step(i + 1))
+
+        canvas.after(delay_ms, lambda: _step(1))
+
+
+    def _jouer_animation_infini(self, canvas, frames, cx, cy, delay_ms=80):
+        """
+        Joue une animation en boucle infinie à partir d'une liste de frames GIF.
+        """
+        if not frames:
+            return
+
+        item_id = canvas.create_image(cx, cy, image=frames[0])
+
+        def _step(i):
+            canvas.itemconfig(item_id, image=frames[i])
+            next_i = (i + 1) % len(frames)
+            canvas.after(delay_ms, lambda: _step(next_i))
+
+        canvas.after(delay_ms, lambda: _step(1))
+
