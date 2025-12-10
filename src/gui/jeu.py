@@ -51,6 +51,18 @@ class PageJeu(tk.Frame):
             file="src/gui/assets/multi_ingame.png"
         )
 
+        self.img_recommencer = tk.PhotoImage(file="src/gui/assets/recommencer.png")
+        bouton_recommencer = ttk.Button(
+            frame_top,
+            image=self.img_recommencer,
+            style="Image.TButton",
+            command=self._recommencer_partie
+        )
+        bouton_recommencer.pack(side=tk.RIGHT, padx=(0, 10))
+
+
+
+
         # Animation frames
         self.frames_splash = [
             tk.PhotoImage(file="src/gui/assets/splash.gif", format=f"gif -index {i}")
@@ -221,11 +233,8 @@ class PageJeu(tk.Frame):
         )
         self.label_instruction.pack(side=tk.BOTTOM, pady=10)
 
-        # Bind des clics sur les deux plateaux
         self.canvas_joueur.bind("<Button-1>", self._on_click_plateau_joueur)
         self.canvas_adversaire.bind("<Button-1>", self._on_click_plateau_adversaire)
-
-        # Bind sur la fenêtre principale (root)
         self.controller.bind("<r>", self._on_toggle_orientation)
         self.controller.bind("<R>", self._on_toggle_orientation)
 
@@ -482,7 +491,6 @@ class PageJeu(tk.Frame):
 
         canvas.after(delay_ms, lambda: _step(1))
 
-
     def _jouer_animation_infini(self, canvas, frames, cx, cy, delay_ms=80):
         """
         Joue une animation en boucle infinie à partir d'une liste de frames GIF.
@@ -498,4 +506,31 @@ class PageJeu(tk.Frame):
             canvas.after(delay_ms, lambda: _step(next_i))
 
         canvas.after(delay_ms, lambda: _step(1))
+
+    def _recommencer_partie(self):
+        """Réinitialise complètement la partie (modèle + affichage)."""
+
+        self.joueur = JoueurHumain("Joueur")
+        self.adversaire = AdversaireIA("IA")
+        self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
+        self.controleur_tour = None
+
+        self.navires_a_placer = [
+            ("Porte-avion", PorteAvion),
+            ("Croiseur", Croiseur),
+            ("Contre-torpilleur", ContreTorpilleur),
+            ("Sous-marin", SousMarin),
+            ("Torpilleur", Torpilleur),
+        ]
+        self.index_navire_courant = 0
+        self.orientation_navire = "horizontal"
+        self.controller.phase = "placement"
+
+        self.canvas_joueur.delete("all")
+        self.canvas_adversaire.delete("all")
+
+        self._dessiner_grille(self.canvas_joueur)
+        self._dessiner_grille(self.canvas_adversaire)
+
+        self._maj_instruction_placement()
 

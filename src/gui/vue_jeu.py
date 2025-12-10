@@ -14,6 +14,7 @@ from gui.jeu import PageJeu
 from gui.connection_multi import PageConnectionMulti
 from gui.attente import PageAttente
 from gui.jeu_multi import PageJeuMulti
+from gui.statistiques import PageStatistiques
 
 
 
@@ -37,7 +38,7 @@ class BatailleNavaleGUI(tk.Tk):
         container.pack(fill="both", expand=True)
 
         self.pages = {}
-        for Page in (PageMenu, PageChoixIA, PageJeu, PageConnectionMulti, PageAttente, PageJeuMulti):
+        for Page in (PageMenu, PageChoixIA, PageJeu, PageConnectionMulti, PageAttente, PageJeuMulti, PageStatistiques):
             page = Page(parent=container, controller=self)
             self.pages[Page.__name__] = page
             page.grid(row=0, column=0, sticky="nsew")
@@ -90,6 +91,8 @@ class BatailleNavaleGUI(tk.Tk):
 
     def afficher_page(self, nom_page: str):
         page = self.pages[nom_page]
+        if nom_page == "PageStatistiques" and hasattr(page, "charger_donnees"):
+            page.charger_donnees()
         page.tkraise()
 
     def demarrer_partie_ia(self, difficulte: str):

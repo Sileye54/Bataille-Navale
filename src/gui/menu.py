@@ -1,4 +1,4 @@
-import math
+﻿import math
 import tkinter as tk
 from tkinter import ttk
 
@@ -52,7 +52,7 @@ class PageMenu(tk.Frame):
             self.frame_contenu,
             image=self.img_stats,
             style="Image.TButton",
-            command=self._stats_plus_tard
+            command=lambda: controller.afficher_page("PageStatistiques")
         )
         bouton_stats.pack(pady=5)
 
@@ -66,9 +66,6 @@ class PageMenu(tk.Frame):
         bouton_quitter.pack(pady=40)
 
         self._demarrer_flottement()
-
-    def _stats_plus_tard(self):
-        print("Statistiques pas encore implementees.")
 
     def _demarrer_flottement(self):
         amplitude = 0.01
