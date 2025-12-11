@@ -16,7 +16,7 @@ class ControleurTour:
         if self.tour_actuel != "JOUEUR":
             raise RuntimeError("Ce n'est pas au joueur de tirer")
         resultat = self.adversaire.recevoir_tir(position)
-        self.joueur.enregistrer_tir(position)
+        self.joueur.enregistrer_tir(position, resultat)
         if self.statistiques:
             self.statistiques.enregistrer_tir(self.joueur, resultat)
         self.tour_actuel = "ADVERSAIRE"
@@ -32,7 +32,7 @@ class ControleurTour:
             raise RuntimeError("Ce n'est pas au tour de l'adversaire")
         position = self.adversaire.choisir_tir()
         resultat = self.joueur.recevoir_tir(position)
-        self.adversaire.enregistrer_tir(position)
+        self.adversaire.enregistrer_tir(position, resultat)
         if self.statistiques:
             self.statistiques.enregistrer_tir(self.adversaire, resultat)
         self.tour_actuel = "JOUEUR"
