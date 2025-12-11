@@ -23,8 +23,9 @@ class PageJeu(tk.Frame):
         self.controller = controller
         self.configure(bg="#0b1020")
 
+        self.strategie_ia = "debutant"
         self.joueur = JoueurHumain("Joueur")
-        self.adversaire = AdversaireIA("IA")
+        self.adversaire = AdversaireIA("IA", strategie=self.strategie_ia)
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None 
 
@@ -32,7 +33,7 @@ class PageJeu(tk.Frame):
             ("Porte-avion", PorteAvion),
             ("Croiseur", Croiseur),
             ("Contre-torpilleur", ContreTorpilleur),
-            ("Sous-marin", SousMarin),
+            ("Sous-marin", SousMarin),  
             ("Torpilleur", Torpilleur),
         ]
         self.index_navire_courant = 0
@@ -419,9 +420,16 @@ class PageJeu(tk.Frame):
                 on_finish=lambda: self._jouer_animation_infini(
                     canvas, self.frames_feu, cx, cy
                 )
-            )
+        )
 
 
+
+    def set_difficulte_ia(self, difficulte: str):
+        """Configure la strategie de l'IA selon la difficulte choisie."""
+        if "avan" in difficulte.lower():
+            self.strategie_ia = "avance"
+        else:
+            self.strategie_ia = "debutant"
 
     def _maj_instruction_placement(self):
         if self.index_navire_courant >= len(self.navires_a_placer):
@@ -511,7 +519,7 @@ class PageJeu(tk.Frame):
         """Réinitialise complètement la partie (modèle + affichage)."""
 
         self.joueur = JoueurHumain("Joueur")
-        self.adversaire = AdversaireIA("IA")
+        self.adversaire = AdversaireIA("IA", strategie=self.strategie_ia)
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
 
@@ -533,4 +541,3 @@ class PageJeu(tk.Frame):
         self._dessiner_grille(self.canvas_adversaire)
 
         self._maj_instruction_placement()
-

@@ -100,6 +100,10 @@ class BatailleNavaleGUI(tk.Tk):
         self.difficulte_ia = difficulte
 
         page_jeu: PageJeu = self.pages["PageJeu"]
+        if hasattr(page_jeu, "set_difficulte_ia"):
+            page_jeu.set_difficulte_ia(difficulte)
+        if hasattr(page_jeu, "_recommencer_partie"):
+            page_jeu._recommencer_partie()
         page_jeu.maj_entete_mode(f"Partie IA - {difficulte}")
         self.afficher_page("PageJeu")
 
