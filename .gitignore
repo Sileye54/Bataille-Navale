@@ -19,3 +19,7 @@ __pycache__/
 
 # BD
 *.db
+
+# Logs
+logs/games/*.log
+logs/*.log

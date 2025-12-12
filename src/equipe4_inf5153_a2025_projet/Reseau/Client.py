@@ -36,6 +36,9 @@ class Client:
 
     def rejoindreSpectateur(self, id):
         self.envoyerRequete({"type": "JOIN_AS_SPECTATOR", "data": {"game_id": id}})
+        
+    def quitterPartie(self):
+        self.envoyerRequete({"type": "QUIT", "data": {}})
 
     def envoyerRequete(self, requete):
         try:

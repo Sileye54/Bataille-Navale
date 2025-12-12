@@ -101,7 +101,6 @@ class Serveur:
         while True:
             ligne = client_file.readline()
             if not ligne:
-                self.deconnexion(client_socket)
                 break
 
             try:
@@ -183,6 +182,13 @@ class Serveur:
                 self.envoyerReponse(other,   {"type": "START", "data": {"opponent": self.clients[client_socket]["name"]}})
                 self.envoyerReponse(starter, {"type": "YOUR_TURN", "data": {}})
             return
+
+        elif type == "QUIT":
+            self.deconnexion(client_socket)
+            return
+        
+        else:
+            raise RuntimeError("Type de requête inconnue : %s", type)
             
     def jumelageJoueurs(self, client_socket):
         self.server_log.info("Tentative de jumelage pour le joueur: %s", self.clients[client_socket]['name'])
