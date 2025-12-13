@@ -28,7 +28,7 @@ class BatailleNavaleGUI(tk.Tk):
         self.nom = None
         self.phase = "placement"
         self.title("Bataille navale")
-        self.geometry("1020x780")
+        self.geometry("1020x800")
         self.resizable(True, True)
         self.configure(bg="#0b1020")
 

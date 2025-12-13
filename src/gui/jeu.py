@@ -33,7 +33,7 @@ class PageJeu(tk.Frame):
             ("Porte-avion", PorteAvion),
             ("Croiseur", Croiseur),
             ("Contre-torpilleur", ContreTorpilleur),
-            ("Sous-marin", SousMarin),  
+            ("Sous-marin", SousMarin),
             ("Torpilleur", Torpilleur),
         ]
         self.index_navire_courant = 0
@@ -61,9 +61,6 @@ class PageJeu(tk.Frame):
         )
         bouton_recommencer.pack(side=tk.RIGHT, padx=(0, 10))
 
-
-
-
         # Animation frames
         self.frames_splash = [
             tk.PhotoImage(file="src/gui/assets/splash.gif", format=f"gif -index {i}")
@@ -81,6 +78,15 @@ class PageJeu(tk.Frame):
             tk.PhotoImage(file="src/gui/assets/feu.gif", format=f"gif -index {i}")
             for i in range(24)
         ]
+
+        try:
+            self.img_defaite = tk.PhotoImage(file="src/gui/assets/defaite.png")
+        except tk.TclError:
+            self.img_defaite = None
+        try:
+            self.img_victoire = tk.PhotoImage(file="src/gui/assets/victoire.png")
+        except tk.TclError:
+            self.img_victoire = None
 
 
         # Images des navires
@@ -242,6 +248,13 @@ class PageJeu(tk.Frame):
 
         self._maj_instruction_placement()
 
+    def set_difficulte_ia(self, difficulte: str):
+        """Configure la strategie de l'IA selon la difficulte choisie."""
+        if "avan" in difficulte.lower():
+            self.strategie_ia = "avance"
+        else:
+            self.strategie_ia = "debutant"
+
     def _preparer_adversaire(self):
         """Place une flotte par defaut pour l'adversaire si absent."""
         if not self.adversaire.grille.navires:
@@ -342,10 +355,12 @@ class PageJeu(tk.Frame):
             print(f"Tir ignore : {exc}")
             return
 
+        if resultat == "COULE":
+            self._afficher_navire_coule(self.adversaire, self.canvas_adversaire, x, y)
         self._dessiner_resultat_tir(self.canvas_adversaire, x, y, resultat)
 
         if self.controleur_partie.verifierConditionVictoire():
-            self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
+            self._afficher_victoire()
             return
 
         self._tir_adversaire_auto()
@@ -361,33 +376,82 @@ class PageJeu(tk.Frame):
             return
 
         x, y = position
+        if resultat == "COULE":
+            self._afficher_navire_coule(self.joueur, self.canvas_joueur, x, y)
         self._dessiner_resultat_tir(self.canvas_joueur, x, y, resultat)
 
         if self.controleur_partie.verifierConditionVictoire():
-            self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
+            self._afficher_defaite()
 
     def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int, orientation: str, navire):
         """Dessine un navire pose (image si disponible)."""
         if isinstance(navire, PorteAvion):
             img = self.img_porte_avion_h if orientation == "horizontal" else self.img_porte_avion_v
-            self._dessiner_navire_image(canvas, x, y, orientation, img)
-            return
+            return self._dessiner_navire_image(canvas, x, y, orientation, img)
         if isinstance(navire, Croiseur):
             img = self.img_croiseur_h if orientation == "horizontal" else self.img_croiseur_v
-            self._dessiner_navire_image(canvas, x, y, orientation, img)
-            return
+            return self._dessiner_navire_image(canvas, x, y, orientation, img)
         if isinstance(navire, ContreTorpilleur):
             img = self.img_contre_torpilleur_h if orientation == "horizontal" else self.img_contre_torpilleur_v
-            self._dessiner_navire_image(canvas, x, y, orientation, img)
-            return
+            return self._dessiner_navire_image(canvas, x, y, orientation, img)
         if isinstance(navire, SousMarin):
             img = self.img_sous_marin_h if orientation == "horizontal" else self.img_sous_marin_v
-            self._dessiner_navire_image(canvas, x, y, orientation, img)
-            return
+            return self._dessiner_navire_image(canvas, x, y, orientation, img)
         if isinstance(navire, Torpilleur):
             img = self.img_torpilleur_h if orientation == "horizontal" else self.img_torpilleur_v
-            self._dessiner_navire_image(canvas, x, y, orientation, img)
+            return self._dessiner_navire_image(canvas, x, y, orientation, img)
+
+    def _afficher_navire_coule(self, joueur, canvas: tk.Canvas, x: int, y: int):
+        """
+        Affiche le navire coule (image) et place des flammes animA(c)es sous chaque case du navire.
+        """
+        try:
+            navire = joueur.grille.cases[y][x].navire
+        except (AttributeError, IndexError):
             return
+
+        if navire is None or not getattr(navire, "positions", None):
+            return
+
+        navire_tag = f"navire_{id(navire)}"
+
+        for case in navire.positions:
+            cx = case.x * TAILLE_CASE + TAILLE_CASE // 2
+            cy = case.y * TAILLE_CASE + TAILLE_CASE // 2
+            self._jouer_animation_infini(canvas, self.frames_feu, cx, cy, tag=("feu", navire_tag))
+
+        xs = [case.x for case in navire.positions]
+        ys = [case.y for case in navire.positions]
+        orientation = "horizontal" if len(set(ys)) == 1 else "vertical"
+        debut_x = min(xs)
+        debut_y = min(ys)
+
+        navire_id = self._dessiner_navire(canvas, debut_x, debut_y, orientation, navire)
+        if navire_id is not None:
+            canvas.itemconfig(navire_id, tags=(navire_tag,))
+            canvas.tag_raise(navire_id)
+
+    def _afficher_defaite(self):
+        """
+        Affiche une image de defaite en bas de l'ecran, sinon un texte par defaut.
+        """
+        if self.img_defaite is not None:
+            self.label_instruction.config(image=self.img_defaite, text="")
+            self.label_instruction.image = self.img_defaite
+        else:
+            self.label_instruction.config(text="Defaite... Tous vos navires sont coules.", image="")
+            self.label_instruction.image = None
+
+    def _afficher_victoire(self):
+        """
+        Affiche une image de victoire en bas de l'ecran, sinon un texte par defaut.
+        """
+        if self.img_victoire is not None:
+            self.label_instruction.config(image=self.img_victoire, text="")
+            self.label_instruction.image = self.img_victoire
+        else:
+            self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.", image="")
+            self.label_instruction.image = None
 
     def _dessiner_resultat_tir(self, canvas: tk.Canvas, x: int, y: int, resultat: str):
         x0 = x * TAILLE_CASE
@@ -396,11 +460,10 @@ class PageJeu(tk.Frame):
         y1 = y0 + TAILLE_CASE
 
         cx = (x0 + x1) // 2
-        cy = (y0 + y1) // 2 - 5  # petit offset vers le haut
+        cy = (y0 + y1) // 2 - 5
 
         if resultat == "A_L_EAU":
-            # 1) animation de splash, puis
-            # 2) quand elle est finie, eau animée en boucle
+
             self._jouer_animation(
                 canvas,
                 self.frames_splash,
@@ -411,8 +474,6 @@ class PageJeu(tk.Frame):
             )
 
         elif resultat in ("TOUCHE", "COULE"):
-            # 1) explosion courte
-            # 2) à la fin, feu qui brûle en boucle
             self._jouer_animation(
                 canvas,
                 self.frames_explosion,
@@ -420,23 +481,18 @@ class PageJeu(tk.Frame):
                 on_finish=lambda: self._jouer_animation_infini(
                     canvas, self.frames_feu, cx, cy
                 )
-        )
+            )
 
 
-
-    def set_difficulte_ia(self, difficulte: str):
-        """Configure la strategie de l'IA selon la difficulte choisie."""
-        if "avan" in difficulte.lower():
-            self.strategie_ia = "avance"
-        else:
-            self.strategie_ia = "debutant"
 
     def _maj_instruction_placement(self):
         if self.index_navire_courant >= len(self.navires_a_placer):
             self.controller.phase = "tir"
             self.label_instruction.config(
-                text="Phase de tir : cliquez sur le plateau adverse pour tirer."
+                text="Phase de tir : cliquez sur le plateau adverse pour tirer.",
+                image=""
             )
+            self.label_instruction.image = None
             return
 
         nom, navire_cls = self.navires_a_placer[self.index_navire_courant]
@@ -446,8 +502,10 @@ class PageJeu(tk.Frame):
             text=(
                 f"Placement : {nom} ({longueur} cases) - "
                 f"Orientation : {ori} (cliquez sur R pour changer l'orientation)."
-            )
+            ),
+            image=""
         )
+        self.label_instruction.image = None
 
     def _on_toggle_orientation(self, event=None):
         if self.orientation_navire == "horizontal":
@@ -464,7 +522,7 @@ class PageJeu(tk.Frame):
         x0 = x * TAILLE_CASE
         y0 = y * TAILLE_CASE
 
-        canvas.create_image(
+        return canvas.create_image(
             x0,
             y0,
             image=image,
@@ -472,7 +530,7 @@ class PageJeu(tk.Frame):
         )
 
     def _jouer_animation(self, canvas: tk.Canvas, frames, cx: int, cy: int,
-                         delay_ms: int = 60, on_finish=None):
+                         delay_ms: int = 60, on_finish=None, tag=None):
         """
         Joue une petite animation (liste de frames PhotoImage) au centre (cx, cy)
         sur le canvas donné, puis s'efface à la fin.
@@ -483,13 +541,11 @@ class PageJeu(tk.Frame):
                 on_finish()
             return
 
-        item_id = canvas.create_image(cx, cy, image=frames[0])
+        item_id = canvas.create_image(cx, cy, image=frames[0], tags=tag)
 
         def _step(i: int):
             if i >= len(frames):
-                # Fin d'animation → on retire l'image
                 canvas.delete(item_id)
-                # Puis on déclenche éventuellement la suite
                 if on_finish is not None:
                     on_finish()
                 return
@@ -499,14 +555,14 @@ class PageJeu(tk.Frame):
 
         canvas.after(delay_ms, lambda: _step(1))
 
-    def _jouer_animation_infini(self, canvas, frames, cx, cy, delay_ms=80):
+    def _jouer_animation_infini(self, canvas, frames, cx, cy, delay_ms=80, tag=None):
         """
         Joue une animation en boucle infinie à partir d'une liste de frames GIF.
         """
         if not frames:
             return
 
-        item_id = canvas.create_image(cx, cy, image=frames[0])
+        item_id = canvas.create_image(cx, cy, image=frames[0], tags=tag)
 
         def _step(i):
             canvas.itemconfig(item_id, image=frames[i])
@@ -540,4 +596,6 @@ class PageJeu(tk.Frame):
         self._dessiner_grille(self.canvas_joueur)
         self._dessiner_grille(self.canvas_adversaire)
 
+        self.label_instruction.config(image="", text="")
+        self.label_instruction.image = None
         self._maj_instruction_placement()
