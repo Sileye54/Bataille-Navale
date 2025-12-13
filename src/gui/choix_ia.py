@@ -8,6 +8,8 @@ class PageChoixIA(tk.Frame):
         self.controller = controller
         self.configure(bg="#0b1020")
 
+        self.var_nom = tk.StringVar(value=getattr(controller, "nom", "Joueur1"))
+
         self.frame_contenu = ttk.Frame(self, style="TFrame")
         self.frame_contenu.place(relx=0.5, rely=0.08, anchor="n")
 
@@ -24,6 +26,37 @@ class PageChoixIA(tk.Frame):
         )
         label_choix_ia_titre.pack(pady=(40, 20))
 
+        self.img_input = tk.PhotoImage(file="src/gui/assets/input_nom.png")
+        label_image_input = tk.Label(
+            self.frame_contenu,
+            image=self.img_input,
+            bg="#bdc2c6",
+            borderwidth=0,
+            highlightthickness=0
+        )
+        label_image_input.pack(pady=(0, 20))
+
+        entry_nom = tk.Entry(
+            self.frame_contenu,
+            textvariable=self.var_nom,
+            font=("Consolas", 16),
+            fg="white",
+            bg="#bdc2c6",
+            border=0,
+            highlightthickness=0,
+            insertbackground="white",
+            justify="center"
+        )
+        entry_nom.place(
+            in_=label_image_input,
+            relx=0.5,
+            rely=0.5,
+            anchor="center",
+            width=250,
+            height=25
+        )
+        entry_nom.focus_set()
+
         frame_ia = ttk.Frame(self, padding=15, style="TFrame")
         frame_ia.pack(pady=10)
 
@@ -32,7 +65,7 @@ class PageChoixIA(tk.Frame):
             self.frame_contenu,
             image=self.img_ia_debutant,
             style="Image.TButton",
-            command=lambda: controller.demarrer_partie_ia("Débutant")
+            command=lambda: self._valider_nom_et_lancer("Débutant")
         )
         bouton_ia_debutant.pack(pady=5)
 
@@ -41,7 +74,7 @@ class PageChoixIA(tk.Frame):
             self.frame_contenu,
             image=self.img_ia_avance,
             style="Image.TButton",
-            command=lambda: controller.demarrer_partie_ia("Avancée")
+            command=lambda: self._valider_nom_et_lancer("Avancée")
         )
         bouton_ia_avance.pack(pady=5)
 
@@ -55,6 +88,13 @@ class PageChoixIA(tk.Frame):
         bouton_retour.pack(pady=30)
 
         self._demarrer_flottement()
+
+    def _valider_nom_et_lancer(self, difficulte: str):
+        nom = self.var_nom.get().strip()
+        if not nom:
+            return
+        self.controller.nom = nom
+        self.controller.demarrer_partie_ia(difficulte, nom)
 
     def _demarrer_flottement(self):
         amplitude = 0.01

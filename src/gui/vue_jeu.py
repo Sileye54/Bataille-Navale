@@ -95,13 +95,17 @@ class BatailleNavaleGUI(tk.Tk):
             page.charger_donnees()
         page.tkraise()
 
-    def demarrer_partie_ia(self, difficulte: str):
+    def demarrer_partie_ia(self, difficulte: str, nom: str | None = None):
         self.mode_partie = "IA"
         self.difficulte_ia = difficulte
+        if nom:
+            self.nom = nom
 
         page_jeu: PageJeu = self.pages["PageJeu"]
         if hasattr(page_jeu, "set_difficulte_ia"):
             page_jeu.set_difficulte_ia(difficulte)
+        if hasattr(page_jeu, "set_nom_joueur") and self.nom:
+            page_jeu.set_nom_joueur(self.nom)
         if hasattr(page_jeu, "_recommencer_partie"):
             page_jeu._recommencer_partie()
         page_jeu.maj_entete_mode(f"Partie IA - {difficulte}")

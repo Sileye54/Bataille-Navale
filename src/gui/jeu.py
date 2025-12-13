@@ -23,8 +23,9 @@ class PageJeu(tk.Frame):
         self.controller = controller
         self.configure(bg="#0b1020")
 
+        self.nom_joueur = getattr(controller, "nom", "Joueur")
         self.strategie_ia = "debutant"
-        self.joueur = JoueurHumain("Joueur")
+        self.joueur = JoueurHumain(self.nom_joueur)
         self.adversaire = AdversaireIA("IA", strategie=self.strategie_ia)
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None 
@@ -248,6 +249,12 @@ class PageJeu(tk.Frame):
 
         self._maj_instruction_placement()
 
+    def set_nom_joueur(self, nom: str):
+        """Met a jour le nom du joueur (utilise pour les stats)."""
+        self.nom_joueur = nom or "Joueur"
+        if hasattr(self, "joueur"):
+            self.joueur.nom = self.nom_joueur
+
     def set_difficulte_ia(self, difficulte: str):
         """Configure la strategie de l'IA selon la difficulte choisie."""
         if "avan" in difficulte.lower():
@@ -360,7 +367,11 @@ class PageJeu(tk.Frame):
         self._dessiner_resultat_tir(self.canvas_adversaire, x, y, resultat)
 
         if self.controleur_partie.verifierConditionVictoire():
-            self._afficher_victoire()
+            if getattr(self.controleur_partie, "gagnant", None) is self.joueur:
+                self._afficher_victoire()
+            else:
+                self._afficher_defaite()
+            self.controller.phase = "finished"
             return
 
         self._tir_adversaire_auto()
@@ -382,6 +393,7 @@ class PageJeu(tk.Frame):
 
         if self.controleur_partie.verifierConditionVictoire():
             self._afficher_defaite()
+            self.controller.phase = "finished"
 
     def _dessiner_navire(self, canvas: tk.Canvas, x: int, y: int, orientation: str, navire):
         """Dessine un navire pose (image si disponible)."""
@@ -574,7 +586,7 @@ class PageJeu(tk.Frame):
     def _recommencer_partie(self):
         """Réinitialise complètement la partie (modèle + affichage)."""
 
-        self.joueur = JoueurHumain("Joueur")
+        self.joueur = JoueurHumain(self.nom_joueur)
         self.adversaire = AdversaireIA("IA", strategie=self.strategie_ia)
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
