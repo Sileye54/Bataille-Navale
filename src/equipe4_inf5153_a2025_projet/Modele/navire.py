@@ -6,6 +6,8 @@ class Navire:
         self.touchees = set()
 
     def placer(self, cases):
+        if len(cases) != self.taille:
+            raise ValueError(f"Nombre de cases {len(cases)} incompatible avec la taille du navire ({self.taille})")
         self.positions = cases
         for case in cases:
             case.navire = self
