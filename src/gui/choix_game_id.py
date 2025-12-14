@@ -17,7 +17,7 @@ class PageGameID(tk.Frame):
         frame_modes.pack(pady=10)
 
         self.img_titre_nom = tk.PhotoImage(
-            file="src/gui/assets/entrez_user.png"
+            file="src/gui/assets/entrez_id.png"
         )
         label_titre = tk.Label(
             self.frame_contenu,

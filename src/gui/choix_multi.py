@@ -38,7 +38,7 @@ class PageChoixMulti(tk.Frame):
         )
         bouton_join.pack(pady=5)
         
-        self.img_choix_game_id = tk.PhotoImage(file="src/gui/assets/jouer_ia.png")
+        self.img_choix_game_id = tk.PhotoImage(file="src/gui/assets/spectate.png")
         bouton_spectate = ttk.Button(
             self.frame_contenu,
             image=self.img_choix_game_id,
