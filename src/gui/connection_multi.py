@@ -87,6 +87,8 @@ class PageConnectionMulti(tk.Frame):
 
         self._demarrer_flottement()
 
+    # fonction d'écoute continue, attend phase de placement
+    # initialise le joueur et le client
     def _process_server_message(self, message):
         if message.get("type") == "PLACE_SHIPS":
             page = self.controller.pages["PageJeuMulti"]
@@ -96,6 +98,7 @@ class PageConnectionMulti(tk.Frame):
             self.controller.afficher_page("PageJeuMulti")
             
 
+    # validation du nom du joueur lors de la connection au mode multijoueur
     def _valider_nom(self):
         nom = self.var_nom.get().strip()
         if not nom:
@@ -104,6 +107,8 @@ class PageConnectionMulti(tk.Frame):
         self.controller.nom = nom
         self.controller.afficher_page("PageAttente")
 
+        # initialiser le client de la partie pour connection au serveur avant le changement de page
+        # lancement d'une fonction d'écoute pour attendre la confirmation du début de la partie
         self.controller.client = Client()
         self.controller.client.set_transfer(self._process_server_message)
         self.controller.client.connection_serveur()

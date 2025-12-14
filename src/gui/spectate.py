@@ -30,6 +30,7 @@ class PageSpectate(tk.Frame):
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
 
+        # handlers pour écoute du client / serveur
         self.response_handlers = {
             "GET_NAMES": self.on_get_names,
             "PLACE_SHIP": self.on_place_ship,
@@ -318,10 +319,12 @@ class PageSpectate(tk.Frame):
 
         canvas.after(delay_ms, lambda: _step(1))
         
+    # notifier le serveur lors du quittage du mode spectateur
     def quitter_spectate(self):
         self.client.arreter_spectate()
         self.controller.afficher_page("PageMenu")
         
+    # fonction d'écoute continue du client
     def _process_response(self, response):
         action = response.get("type")
         data = response.get("data", {})
@@ -331,7 +334,8 @@ class PageSpectate(tk.Frame):
             handler(data)
         else:
             print(f"[SPECTATE] Message inconnu : {response}")
-            
+    
+    # initialise les deux joueurs avec leur nom correspondant
     def on_get_names(self, data):
         self.joueur = JoueurHumain(data["player1"])
         self.adversaire = AdversaireHumain(data["player2"])
@@ -340,6 +344,7 @@ class PageSpectate(tk.Frame):
             text=f"Spectateur — {self.joueur.get_name()} vs {self.adversaire.get_name()}"
         )
 
+    # dessine le navire placé sur le plateau du joueur correspondant
     def on_place_ship(self, data):
         x, y = data["position"]
         orientation = data["orientation"]
@@ -358,6 +363,7 @@ class PageSpectate(tk.Frame):
 
         self._dessiner_navire(canvas, x, y, orientation, navire)
 
+    # dessine le résultat d'un tir sur le plateau du joueur correspondant
     def on_result(self, data):
         position = data["position"]
         resultat = data["resultat"]
@@ -376,6 +382,8 @@ class PageSpectate(tk.Frame):
             resultat
         )
 
+    # affiche le joueur victorieux et termine la partie
+    # le spectateur doit retourner au menu pour se déconnecter
     def on_game_over(self, data):
         self.label_instruction.config(
             text=(

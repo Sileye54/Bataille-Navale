@@ -89,6 +89,7 @@ class PageGameID(tk.Frame):
 
         self._demarrer_flottement()
 
+    # demande l'utilisateur d'inscrire le id de la partie à regarder
     def _valider_game_id(self):
         game_id = self.var_nom.get().strip()
         if not game_id:
@@ -96,11 +97,14 @@ class PageGameID(tk.Frame):
         
         self.controller.afficher_page("PageAttente")
 
+        # initialisation du client, connection au serveur
+        # set la fonction d'écoute
         self.controller.client = Client()
         self.controller.client.set_transfer(self._process_server_message)
         self.controller.client.connection_serveur()
         self.controller.client.rejoindre_spectateur(int(game_id))
 
+    # fonction d'écoute continue pour attendre confirmation du serveur au mode spectateur
     def _process_server_message(self, message):
         if message.get("type") == "SPECTATING_OK":
             page = self.controller.pages["PageSpectate"]

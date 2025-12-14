@@ -30,6 +30,7 @@ class PageJeuMulti(tk.Frame):
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
         
+        # handlers pour reponses du serveur
         self.response_handlers = {
             "SHOOT": self.on_shoot,
             "START": self.on_start,
@@ -54,11 +55,13 @@ class PageJeuMulti(tk.Frame):
 
         self.controller.phase = "placement"
 
+    # initialisation du nom de joueur lors de la page précédente (choix du nom d'utilisateur)
     def init_player_name(self, name):
         self.joueur.set_name(name)
         self.player_name = name
         
 
+    # initialisation du client et setter de la fonction d'écoute de cette page au client
     def init_client(self, client: Client):
         self.client = client
         self.client.set_transfer(self._process_response)
@@ -266,11 +269,13 @@ class PageJeuMulti(tk.Frame):
             print(f"Placement invalide pour {nom}: {exc}")
             return
 
+        # dessine un navire sur son plateau, puis envoi du navire pour les spectateurs
         self._dessiner_navire(self.canvas_joueur, x, y, self.orientation_navire, navire)
         self.index_navire_courant += 1
         self.client.placer_navire(nom, coord, self.orientation_navire, self.player_name)
 
         if self.index_navire_courant >= len(self.navires_a_placer):
+            # joueur est prêt à jouer, notifier le serveur
             self.controller.phase = "waiting"
             self.client.pret_a_jouer()
 
@@ -284,8 +289,11 @@ class PageJeuMulti(tk.Frame):
 
         x, y = coord
         try:
+            # enregistrement d'un tir pour uniquement le joueur
             self.controleur_tour.tir_contre_humain(tuple[x,y])
-            self.client.tir([x, y])  # send shot to server
+            
+            # envoi du tir au serveur
+            self.client.tir([x, y])
             self.controller.phase = "waiting"
         except Exception as e:
             print(f"Erreur lors du tir: {e}")
@@ -442,6 +450,7 @@ class PageJeuMulti(tk.Frame):
 
         canvas.after(delay_ms, lambda: _step(1))
         
+    # retour au menu si on quitte, notifier serveur
     def _quitter_partie(self):
         self.client.quitter_partie()
         self.unbind_all("<Key-r>")
@@ -451,6 +460,7 @@ class PageJeuMulti(tk.Frame):
 
     # SERVER LISTENING AND RESPONSE HANDLERS
 
+    # fonction d'écoute lors d'une réponse du serveur
     def _process_response(self, response):
         action = response.get("type")
         data = response.get("data", {})
@@ -461,12 +471,16 @@ class PageJeuMulti(tk.Frame):
         else:
             print(f"Message inconnu du serveur : {response}")
             
+
+    # le joueur reçoit un tir
     def on_shoot(self, data):
         position = tuple(data["position"])
 
+        # calcule le résultat
         resultat = self.joueur.recevoir_tir(position)
         self.after(0, self._update_adversaire_tir, position, resultat)
 
+        # vérifie si tous ses navires ne sont pas coulés
         if self.controleur_partie.verifier_condition_victoireMulti():
             self.label_instruction.config(
                 text="Défaite... Tous vos navires sont coulés."
@@ -474,8 +488,10 @@ class PageJeuMulti(tk.Frame):
             self.controller.phase = "finished"
             self.client.fin_partie()
 
+        # notifier adversaire du résultat
         self.client.resultat_tir(position, resultat, self.player_name)
 
+    # initialisation de la partie, puis mise en attente de la phase de placement
     def on_start(self, data):
         opponent_name = data["opponent"]
 
@@ -485,6 +501,7 @@ class PageJeuMulti(tk.Frame):
 
         self.controller.phase = "waiting"
 
+    # recevoir le résultat de son tir, puis notifier fin de tour au serveur
     def on_result(self, data):
         position = data["position"]
         resultat = data["resultat"]
@@ -500,6 +517,7 @@ class PageJeuMulti(tk.Frame):
         self.controller.phase = "waiting"
         self.client.fin_tour()
 
+    # joueur adverse a perdu, confirmation de victoire et partie finie
     def on_game_over(self, data):
         self.label_instruction.config(
             text="Victoire ! Tous les navires adverses sont coulés."
@@ -507,6 +525,7 @@ class PageJeuMulti(tk.Frame):
         self.controleur_partie.terminer_partie()
         self.controller.phase = "finished"
 
+    # joueur adverse déconnecté, confirmation victoire et partie finie
     def on_opponent_left(self, data):
         self.label_instruction.config(
             text="Le joueur adverse s'est déconnecté. Vous gagnez par défaut."
@@ -514,5 +533,6 @@ class PageJeuMulti(tk.Frame):
         self.controleur_partie.terminer_partie()
         self.controller.phase = "finished"
 
+    # changement phase de tir
     def on_your_turn(self, data):
         self.controller.phase = "tir"
