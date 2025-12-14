@@ -23,6 +23,20 @@ class Serveur:
         server_handler = logging.FileHandler(server_logfile)
         server_handler.setFormatter(logging.Formatter('%(asctime)s - [%(levelname)s] - %(message)s'))
         self.server_log.addHandler(server_handler)
+        
+        self.handlers = {
+            "JOIN_GAME": self.handle_join_game,
+            "SHOOT": self.handle_shoot,
+            "RESULT": self.handle_result,
+            "GAME_OVER": self.handle_game_over,
+            "END_TURN": self.handle_end_turn,
+            "READY": self.handle_ready,
+            "QUIT": self.handle_quit,
+            "QUIT_SPECTATE": self.handle_quit_spectate,
+            "SPECTATE": self.handle_spectate,
+            "PLACE_SHIP": self.handle_place_ship,
+            "GET_NAMES": self.handle_get_names,
+        }
 
     def lancer_threading(self):
         t = threading.Thread(target=self.lancer_serveur, daemon=True)
@@ -121,105 +135,12 @@ class Serveur:
     def traiter_requete(self, client_socket, requete):
         type = requete.get("type")
         data = requete.get("data", {})
-        
-        game_logger = self.clients[client_socket].get("log")
-        
-        if self.clients[client_socket]["opponent"] is not None:
-            opponent_socket = self.clients[client_socket]["opponent"]
-        
-        if type == "JOIN_GAME":
-            self.clients[client_socket]["name"] = data['name']
-            self.clients[client_socket]["turn"] = False
-            self.clients[client_socket]["ready"] = False
-            
-            self.jumelage_joueurs(client_socket)
-            return
-        
-        elif type == "SHOOT":
-            if game_logger:
-                game_logger.info(f"{self.clients[client_socket]['name']} a tiré sur {data['position']}")
-            
-            self.envoyer_reponse(opponent_socket, requete)
-            return
-        
-        elif type == "RESULT":
-            if game_logger:
-                game_logger.info(f"{data['resultat']}")
-            
-            self.envoyer_reponse(opponent_socket, requete)
-            return
-        
-        elif type == "GAME_OVER":
-            if game_logger:
-                game_logger.info(f"{self.clients[client_socket]['name']} a perdu la partie.")
-                
-            self.envoyer_reponse(opponent_socket, requete)
-            return
-        
-        elif type == "END_TURN":
-            self.clients[client_socket]["turn"] = False
 
-            if game_logger:
-                game_logger.info(f"{self.clients[client_socket]['name']} a terminé son tour.")
+        handler = self.handlers.get(type)
+        if not handler:
+            raise RuntimeError(f"Type de requête inconnue : {type}")
 
-            if opponent_socket:
-                self.clients[opponent_socket]["turn"] = True
-                self.envoyer_reponse(opponent_socket, {"type": "YOUR_TURN", "data": {}})
-            return
-        
-        elif type == "READY":
-            if game_logger:
-                game_logger.info(f"{self.clients[client_socket]['name']} est prêt.")
-            
-            self.clients[client_socket]["ready"] = True
-            opponent = self.clients[client_socket]["opponent"]
-            if opponent_socket is None:
-                if game_logger:
-                    game_logger.info("Adversaire non existant, ignorant ce message")
-                return
-
-            if opponent and self.clients[opponent]["ready"]:
-                starter = random.choice([client_socket, opponent])
-                other = self.clients[starter]["opponent"]
-
-                self.clients[starter]["turn"] = True
-                self.clients[other]["turn"] = False
-
-                self.envoyer_reponse(starter, {"type": "START", "data": {"opponent": self.clients[opponent]["name"] }})
-                self.envoyer_reponse(other,   {"type": "START", "data": {"opponent": self.clients[client_socket]["name"]}})
-                self.envoyer_reponse(starter, {"type": "YOUR_TURN", "data": {}})
-            return
-
-        elif type == "QUIT":
-            self.deconnexion(client_socket)
-            return
-        
-        elif type == "QUIT_SPECTATE":
-            self.clean_spectators(client_socket)
-            self.deconnexion(client_socket)
-            return
-        
-        elif type == "SPECTATE":
-            self.spectate(client_socket, data.get("game_id"))
-            
-        elif type == "PLACE_SHIP":
-            self.envoyer_reponse(client_socket, requete)
-            
-        elif type == "GET_NAMES":
-            game_id = self.spectators[client_socket]["game_id"]
-            player1 = player2 = None
-            for socket, data in self.clients.items():
-                if data.get("game_id") == game_id:
-                    player1 = data["name"]
-                    opponent_sock = data.get("opponent")
-                    player2 = self.clients[opponent_sock]["name"] if opponent_sock else None
-                    break
-            requete["data"]["player1"] = player1
-            requete["data"]["player2"] = player2
-            self.envoyer_reponse(client_socket, requete)
-        
-        else:
-            raise RuntimeError("Type de requête inconnue : %s", type)
+        handler(client_socket, data)
             
     def jumelage_joueurs(self, client_socket):
         self.server_log.info("Tentative de jumelage pour le joueur: %s", self.clients[client_socket]['name'])
@@ -269,3 +190,143 @@ class Serveur:
                     print("already spectating ??")
         self.server_log.info("Partie %s injoignable ou non-existante.", game_id)
         return 0
+    
+    # REQUEST HANDLERS
+    
+    def handle_join_game(self, client_socket, data):
+        client = self.clients[client_socket]
+        client["name"] = data["name"]
+        client["turn"] = False
+        client["ready"] = False
+
+        self.jumelage_joueurs(client_socket)
+
+    def handle_shoot(self, client_socket, data):
+        client = self.clients[client_socket]
+        opponent = client["opponent"]
+
+        if client.get("log"):
+            client["log"].info(f"{client['name']} a tiré sur {data['position']}")
+
+        self.envoyer_reponse(opponent, {
+            "type": "SHOOT",
+            "data": data
+        })
+
+    def handle_result(self, client_socket, data):
+        client = self.clients[client_socket]
+        opponent = client["opponent"]
+
+        if client.get("log"):
+            client["log"].info(data["resultat"])
+
+        self.envoyer_reponse(opponent, {
+            "type": "RESULT",
+            "data": data
+        })
+        
+    def handle_result(self, client_socket, data):
+        client = self.clients[client_socket]
+        opponent = client["opponent"]
+
+        if client.get("log"):
+            client["log"].info(data["resultat"])
+
+        self.envoyer_reponse(opponent, {
+            "type": "RESULT",
+            "data": data
+        })
+
+    def handle_game_over(self, client_socket, data):
+        client = self.clients[client_socket]
+        opponent = client["opponent"]
+
+        if client.get("log"):
+            client["log"].info(f"{client['name']} a perdu la partie.")
+
+        self.envoyer_reponse(opponent, {
+            "type": "GAME_OVER",
+            "data": data
+        })
+
+    def handle_end_turn(self, client_socket, data):
+        client = self.clients[client_socket]
+        opponent = client["opponent"]
+
+        client["turn"] = False
+
+        if client.get("log"):
+            client["log"].info(f"{client['name']} a terminé son tour.")
+
+        if opponent:
+            self.clients[opponent]["turn"] = True
+            self.envoyer_reponse(opponent, {"type": "YOUR_TURN", "data": {}})
+
+    def handle_ready(self, client_socket, data):
+        client = self.clients[client_socket]
+        opponent = client["opponent"]
+
+        client["ready"] = True
+
+        if client.get("log"):
+            client["log"].info(f"{client['name']} est prêt.")
+
+        if not opponent:
+            return
+
+        if self.clients[opponent]["ready"]:
+            starter = random.choice([client_socket, opponent])
+            other = self.clients[starter]["opponent"]
+
+            self.clients[starter]["turn"] = True
+            self.clients[other]["turn"] = False
+
+            self.envoyer_reponse(starter, {
+                "type": "START",
+                "data": {"opponent": self.clients[other]["name"]}
+            })
+            self.envoyer_reponse(other, {
+                "type": "START",
+                "data": {"opponent": self.clients[starter]["name"]}
+            })
+            self.envoyer_reponse(starter, {
+                "type": "YOUR_TURN",
+                "data": {}
+            })
+
+    def handle_quit(self, client_socket, data):
+        self.deconnexion(client_socket)
+
+
+    def handle_quit_spectate(self, client_socket, data):
+        self.clean_spectators(client_socket)
+        self.deconnexion(client_socket)
+
+    def handle_spectate(self, client_socket, data):
+        game_id = data.get("game_id")
+        self.spectate(client_socket, game_id)
+
+    def handle_place_ship(self, client_socket, data):
+        self.envoyer_reponse(client_socket, {
+            "type": "PLACE_SHIP",
+            "data": data
+        })
+
+    def handle_get_names(self, client_socket, data):
+        game_id = self.spectators[client_socket]["game_id"]
+
+        player1 = player2 = None
+        for socket_, cdata in self.clients.items():
+            if cdata.get("game_id") == game_id:
+                player1 = cdata["name"]
+                opp = cdata.get("opponent")
+                player2 = self.clients[opp]["name"] if opp else None
+                break
+
+        self.envoyer_reponse(client_socket, {
+            "type": "GET_NAMES",
+            "data": {
+                "player1": player1,
+                "player2": player2
+            }
+        })

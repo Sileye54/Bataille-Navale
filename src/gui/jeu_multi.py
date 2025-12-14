@@ -29,6 +29,15 @@ class PageJeuMulti(tk.Frame):
         self.adversaire = AdversaireHumain()
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
+        
+        self.response_handlers = {
+            "SHOOT": self.on_shoot,
+            "START": self.on_start,
+            "RESULT": self.on_result,
+            "GAME_OVER": self.on_game_over,
+            "OPPONENT_LEFT": self.on_opponent_left,
+            "YOUR_TURN": self.on_your_turn,
+        }
 
         self.navires_a_placer = [
             ("Porte-avion", PorteAvion),
@@ -53,67 +62,6 @@ class PageJeuMulti(tk.Frame):
     def init_client(self, client: Client):
         self.client = client
         self.client.set_transfer(self._process_response)
-
-    def _process_response(self, response):
-        action = response.get("type")
-        data = response.get("data")
-
-        if action == "SHOOT":
-            # client receives a shot from the other player, then needs to process logic to see if it hits hir/her board
-            position = tuple(data["position"])
-            
-            resultat = self.joueur.recevoir_tir(position)
-            self.after(0, self._update_adversaire_tir, position, resultat)
-            if self.controleur_partie.verifier_condition_victoireMulti():
-                self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
-                self.controller.phase = "finished"
-                self.client.fin_partie()
-            self.client.resultat_tir(position, resultat, self.player_name)
-            return
-
-        elif action == "JOIN_AS_SPECTATOR":
-            # if any player receives this, a player is spectating their game (increment counter?)
-            # TODO
-            return
-        
-        elif action == "START":
-            # both players receive this message after safe connection / matchmaking, safe to start game loop
-            opponent_name = data["opponent"]
-            self.adversaire.set_name(opponent_name)
-            self.controleur_partie.initialiser()
-            self.controleur_tour = self.controleur_partie.controleurTour
-            self.controller.phase = "waiting"
-            return
-
-        # if client receives game_over, client is winner. sends request if final hit and all ship are down
-        elif action == "GAME_OVER":
-            self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
-            self.controleur_partie.terminer_partie()
-            self.controller.phase = "finished"
-            return
-
-        elif action == "RESULT":
-            position = data["position"]
-            resultat = data["resultat"]
-            
-            if (position and resultat):
-                self.after(0, self._dessiner_resultat_tir, self.canvas_adversaire, *position, resultat)
-                self.controller.phase = "waiting"
-                self.client.fin_tour()
-            return
-
-        elif action == "OPPONENT_LEFT":
-            self.label_instruction.config(text="Le joueur adverse s'est déconnecté. Vous gagnez par défaut.")
-            self.controleur_partie.terminer_partie()
-            self.controller.phase = "finished"
-            return
-
-        elif action == "YOUR_TURN":
-            self.controller.phase = "tir"
-            return
-        
-        else:
-            print(f"Message inconnu du serveur : {response}")
 
     def _load_images(self):
         self.img_cadre_plateau = tk.PhotoImage(file="src/gui/assets/plateau_cadre.png")
@@ -498,3 +446,73 @@ class PageJeuMulti(tk.Frame):
         self.client.quitter_partie()
         self.unbind_all("<Key-r>")
         self.controller.afficher_page("PageMenu")
+
+
+
+    # SERVER LISTENING AND RESPONSE HANDLERS
+
+    def _process_response(self, response):
+        action = response.get("type")
+        data = response.get("data", {})
+
+        handler = self.response_handlers.get(action)
+        if handler:
+            handler(data)
+        else:
+            print(f"Message inconnu du serveur : {response}")
+            
+    def on_shoot(self, data):
+        position = tuple(data["position"])
+
+        resultat = self.joueur.recevoir_tir(position)
+        self.after(0, self._update_adversaire_tir, position, resultat)
+
+        if self.controleur_partie.verifier_condition_victoireMulti():
+            self.label_instruction.config(
+                text="Défaite... Tous vos navires sont coulés."
+            )
+            self.controller.phase = "finished"
+            self.client.fin_partie()
+
+        self.client.resultat_tir(position, resultat, self.player_name)
+
+    def on_start(self, data):
+        opponent_name = data["opponent"]
+
+        self.adversaire.set_name(opponent_name)
+        self.controleur_partie.initialiser()
+        self.controleur_tour = self.controleur_partie.controleurTour
+
+        self.controller.phase = "waiting"
+
+    def on_result(self, data):
+        position = data["position"]
+        resultat = data["resultat"]
+
+        self.after(
+            0,
+            self._dessiner_resultat_tir,
+            self.canvas_adversaire,
+            *position,
+            resultat
+        )
+
+        self.controller.phase = "waiting"
+        self.client.fin_tour()
+
+    def on_game_over(self, data):
+        self.label_instruction.config(
+            text="Victoire ! Tous les navires adverses sont coulés."
+        )
+        self.controleur_partie.terminer_partie()
+        self.controller.phase = "finished"
+
+    def on_opponent_left(self, data):
+        self.label_instruction.config(
+            text="Le joueur adverse s'est déconnecté. Vous gagnez par défaut."
+        )
+        self.controleur_partie.terminer_partie()
+        self.controller.phase = "finished"
+
+    def on_your_turn(self, data):
+        self.controller.phase = "tir"

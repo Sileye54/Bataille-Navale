@@ -30,6 +30,13 @@ class PageSpectate(tk.Frame):
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
 
+        self.response_handlers = {
+            "GET_NAMES": self.on_get_names,
+            "PLACE_SHIP": self.on_place_ship,
+            "RESULT": self.on_result,
+            "GAME_OVER": self.on_game_over,
+        }
+
         self.navires_a_placer = [
             ("Porte-avion", PorteAvion),
             ("Croiseur", Croiseur),
@@ -37,7 +44,6 @@ class PageSpectate(tk.Frame):
             ("Sous-marin", SousMarin),
             ("Torpilleur", Torpilleur),
         ]
-        self.index_navire_courant = 0
 
         self._load_images()
         self._create_ui()
@@ -48,44 +54,6 @@ class PageSpectate(tk.Frame):
         self.client = client
         self.client.set_transfer(self._process_response)
         self.client.request_names()
-
-    def _process_response(self, response):
-        action = response.get("type")
-        data = response.get("data")
-        
-        if action == "GET_NAMES":
-            self.joueur = JoueurHumain(data["player1"])
-            self.adversaire = AdversaireHumain(data["player2"])
-        
-        elif action == "PLACE_SHIP":
-            x, y = data["position"]
-            current_player = data["name"]
-            orientation = data["orientation"]
-            navire_cls = next(cls for name, cls in self.navires_a_placer if name == data["ship"])
-            navire = navire_cls()
-            if current_player == self.joueur.get_name():
-                self._dessiner_navire(self.canvas_joueur, x, y, orientation, navire)
-            else:
-                self._dessiner_navire(self.canvas_adversaire, x, y, orientation, navire)
-        
-        elif action == "RESULT":
-            x, y = data["position"]
-            position = data["position"]
-            from_player = data["opponent"]
-            resultat = data["resultat"]
-            if from_player == self.joueur.get_name():
-                self.after(0, self._dessiner_resultat_tir, self.canvas_joueur, *position, resultat)
-            else:
-                self.after(0, self._dessiner_resultat_tir, self.canvas_adversaire, *position, resultat)
-                
-        elif action == "GAME_OVER":
-            self.label_instruction.config(
-                text=f"Joueur {self.joueur.get_name()} a gagné ! "
-                        f"Tous les navires du joueur {self.adversaire.get_name()} ont été coulés..."
-            )
-            self.controleur_partie.terminer_partie()
-            self.controller.phase = "finished"
-
 
     def _load_images(self):
         self.img_cadre_plateau = tk.PhotoImage(file="src/gui/assets/plateau_cadre.png")
@@ -353,3 +321,68 @@ class PageSpectate(tk.Frame):
     def quitter_spectate(self):
         self.client.arreter_spectate()
         self.controller.afficher_page("PageMenu")
+        
+    def _process_response(self, response):
+        action = response.get("type")
+        data = response.get("data", {})
+    
+        handler = self.response_handlers.get(action)
+        if handler:
+            handler(data)
+        else:
+            print(f"[SPECTATE] Message inconnu : {response}")
+            
+    def on_get_names(self, data):
+        self.joueur = JoueurHumain(data["player1"])
+        self.adversaire = AdversaireHumain(data["player2"])
+
+        self.label_instruction.config(
+            text=f"Spectateur — {self.joueur.get_name()} vs {self.adversaire.get_name()}"
+        )
+
+    def on_place_ship(self, data):
+        x, y = data["position"]
+        orientation = data["orientation"]
+        ship_name = data["ship"]
+        player_name = data["name"]
+
+        navire_cls = next(
+            cls for name, cls in self.navires_a_placer if name == ship_name
+        )
+        navire = navire_cls()
+
+        if player_name == self.joueur.get_name():
+            canvas = self.canvas_joueur
+        else:
+            canvas = self.canvas_adversaire
+
+        self._dessiner_navire(canvas, x, y, orientation, navire)
+
+    def on_result(self, data):
+        position = data["position"]
+        resultat = data["resultat"]
+        from_player = data["opponent"]
+
+        if from_player == self.joueur.get_name():
+            canvas = self.canvas_joueur
+        else:
+            canvas = self.canvas_adversaire
+
+        self.after(
+            0,
+            self._dessiner_resultat_tir,
+            canvas,
+            *position,
+            resultat
+        )
+
+    def on_game_over(self, data):
+        self.label_instruction.config(
+            text=(
+                f"Victoire de {self.joueur.get_name()} ! "
+                f"Tous les navires de {self.adversaire.get_name()} ont été coulés."
+            )
+        )
+
+        self.controleur_partie.terminer_partie()
+        self.controller.phase = "finished"
