@@ -118,19 +118,29 @@ class Serveur:
 
     def ecoute_requete(self, client_socket):
         client_file = client_socket.makefile("r")
-        
-        while True:
-            ligne = client_file.readline()
-            if not ligne:
-                break
-
-            try:
-                requete = json.loads(ligne)
-            except json.JSONDecodeError:
-                self.server_log.info("Client %s envoyé un format JSON invalide dans la requete : %s.", self.clients[client_socket]['address'], ligne)
-                continue
-
-            self.traiter_requete(client_socket, requete)
+        try:
+            while True:
+                ligne = client_file.readline()
+                if not ligne:
+                    break
+                
+                try:
+                    requete = json.loads(ligne)
+                except json.JSONDecodeError:
+                    self.server_log.info(
+                        "Client %s envoyé un format JSON invalide : %s",
+                        self.clients[client_socket]['address'],
+                        ligne
+                    )
+                    continue
+                
+                self.traiter_requete(client_socket, requete)
+    
+        except (ConnectionResetError, OSError):
+            # fermeture normale du client (pytest / quit / crash)
+            pass
+        finally:
+            client_socket.close()
 
     def traiter_requete(self, client_socket, requete):
         type = requete.get("type")
@@ -148,7 +158,7 @@ class Serveur:
         for socket_adverse, data in self.clients.items():
             if socket_adverse is client_socket:
                 continue
-            if data["opponent"] is None:
+            if data["opponent"] is None and data["name"] is not None:
                 client_obj = self.clients[client_socket]
                 adverse_obj = self.clients[socket_adverse]
                 
@@ -274,7 +284,13 @@ class Serveur:
         if not opponent:
             return
 
-        if self.clients[opponent]["ready"]:
+        if (
+            self.clients[opponent]["ready"]
+            and not client.get("started")
+        ):
+            client["started"] = True
+            self.clients[opponent]["started"] = True
+
             starter = random.choice([client_socket, opponent])
             other = self.clients[starter]["opponent"]
 

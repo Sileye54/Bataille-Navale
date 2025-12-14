@@ -58,23 +58,24 @@ class Client:
     # LISTEN LOOP
 
     def ecoute(self):
+        buffer = ""
         while True:
             try:
-                ready, _, _ = select.select([self.client], [], [], 2)
-                
-                if not ready:
-                    continue
-                
-                data = self.client.recv(1024)
-                
+                data = self.client.recv(4096).decode("utf-8")
                 if not data:
-                    print("Erreur du serveur")
                     break
                 
-                buffer = json.loads(data)
-                if self.transfer is not None:
-                    self.transfer(buffer)
+                buffer += data
+    
+                while "\n" in buffer:
+                    line, buffer = buffer.split("\n", 1)
+                    if not line.strip():
+                        continue
                     
+                    msg = json.loads(line)
+                    if self.transfer:
+                        self.transfer(msg)
+    
             except Exception as e:
                 print("Erreur dans ecoute:", e)
                 break
