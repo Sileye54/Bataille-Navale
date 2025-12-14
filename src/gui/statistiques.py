@@ -12,29 +12,47 @@ class PageStatistiques(tk.Frame):
 
         self.gestionnaire_stats = Statistiques()
 
-        titre = ttk.Label(
+        self.img_titre = tk.PhotoImage(file="src/gui/assets/stats.png")
+        titre = tk.Label(
             self,
-            text="Statistiques des parties",
-            style="Titre.TLabel"
+            image=self.img_titre,
+            bg="#0b1020",
+            borderwidth=0,
+            highlightthickness=0
         )
         titre.pack(pady=(20, 10))
 
-        sous_titre = ttk.Label(
-            self,
-            text="Victoires, defaites, coups joues et precision",
-            style="SousTitre.TLabel"
-        )
-        sous_titre.pack(pady=(0, 15))
-
         cadre_tableau = ttk.Frame(self, padding=10, style="TFrame")
         cadre_tableau.pack(fill=tk.BOTH, expand=True)
+
+        style = ttk.Style()
+        style.configure(
+            "Stats.Treeview",
+            background="#0b1020",
+            fieldbackground="#0b1020",
+            foreground="#e5e7eb",
+            bordercolor="#0b1020",
+            borderwidth=0,
+        )
+        style.configure(
+            "Stats.Treeview.Heading",
+            background="#0b1020",
+            foreground="#e5e7eb",
+            relief="flat"
+        )
+        style.map(
+            "Stats.Treeview",
+            background=[("selected", "#111827")],
+            foreground=[("selected", "#e5e7eb")]
+        )
 
         colonnes = ("joueur", "victoires", "defaites", "coups", "precision")
         self.tableau = ttk.Treeview(
             cadre_tableau,
             columns=colonnes,
             show="headings",
-            height=12
+            height=12,
+            style="Stats.Treeview"
         )
         self.tableau.heading("joueur", text="Joueur")
         self.tableau.heading("victoires", text="Victoires")
@@ -65,21 +83,14 @@ class PageStatistiques(tk.Frame):
         cadre_boutons = ttk.Frame(self, padding=10, style="TFrame")
         cadre_boutons.pack(pady=10)
 
-        bouton_refresh = ttk.Button(
-            cadre_boutons,
-            text="Rafraichir",
-            style="Primary.TButton",
-            command=self.charger_donnees
-        )
-        bouton_refresh.grid(row=0, column=0, padx=5)
-
+        self.img_retour_menu = tk.PhotoImage(file="src/gui/assets/retour_menu.png")
         bouton_retour = ttk.Button(
             cadre_boutons,
-            text="Retour au menu",
-            style="Primary.TButton",
+            image=self.img_retour_menu,
+            style="Image.TButton",
             command=lambda: controller.afficher_page("PageMenu")
         )
-        bouton_retour.grid(row=0, column=1, padx=5)
+        bouton_retour.grid(row=0, column=0, padx=5)
 
         self.charger_donnees()
 
