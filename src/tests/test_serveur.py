@@ -4,8 +4,6 @@ import threading
 import time
 import pytest
 
-from equipe4_inf5153_a2025_projet.Reseau.Serveur import Serveur   # adjust import if needed
-
 HOST = "127.0.0.1"
 PORT = 5555
 _recv_buffers = {}
@@ -49,9 +47,8 @@ def spectator():
     s.close()
 
 
-# ---------- tests ----------
-
-def test_join_and_matchmaking(player):
+# teste que deux joueurs peuvent rejoindre et être jumelés correctement
+def test_rejoindre_et_jumelage(player):
     p1 = player
     p2 = socket.socket()
     p2.connect((HOST, PORT))
@@ -68,7 +65,8 @@ def test_join_and_matchmaking(player):
     p2.close()
 
 
-def test_ready_starts_game(player):
+# teste que lorsque les deux joueurs sont prêts, la partie démarre et le tour est attribué
+def test_pret_demarre_partie(player):
     p1 = player
     p2 = socket.socket()
     p2.connect((HOST, PORT))
@@ -86,7 +84,6 @@ def test_ready_starts_game(player):
             except (socket.timeout, ConnectionError):
                 pass
 
-        # Mark both players as READY
         send(p1, {"type": "READY", "data": {}})
         send(p2, {"type": "READY", "data": {}})
 
@@ -101,16 +98,16 @@ def test_ready_starts_game(player):
 
         types = {m["type"] for m in all_msgs}
 
-        # Assertions
-        assert "START" in types, "No START message found"
-        assert "YOUR_TURN" in types, "No YOUR_TURN message found"
+        assert "START" in types, "Pas de START trouvé"
+        assert "YOUR_TURN" in types, "Pas de YOUR_TURN trouvé"
 
     finally:
         p1.close()
         p2.close()
 
 
-def test_shoot_is_forwarded(player):
+# teste que le tir d'un joueur est correctement transmis à l'adversaire
+def test_tir_transmis(player):
     p1 = player
     p2 = socket.socket()
     p2.connect((HOST, PORT))
@@ -129,7 +126,8 @@ def test_shoot_is_forwarded(player):
     p2.close()
 
 
-def test_result_is_forwarded(player):
+# teste que le résultat d'un tir est correctement renvoyé au joueur
+def test_resultat_transmis(player):
     p1 = player
     p2 = socket.socket()
     p2.connect((HOST, PORT))
@@ -155,7 +153,8 @@ def test_result_is_forwarded(player):
     p2.close()
 
 
-def test_spectate_and_get_names(player, spectator):
+# teste que le spectateur peut rejoindre une partie et obtenir les noms des joueurs
+def test_spectateur_et_recuperation_noms(player, spectator):
     p1 = player
     p2 = socket.socket()
     p2.connect((HOST, PORT))
@@ -165,7 +164,7 @@ def test_spectate_and_get_names(player, spectator):
     recv(p1)
     recv(p2)
 
-    # game_id should be 1 for first game
+    # le id de la game devrait être 1 comme première partie lancée
     send(spectator, {"type": "SPECTATE", "data": {"game_id": 1}})
     msg = recv(spectator)
 

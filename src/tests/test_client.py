@@ -5,7 +5,6 @@ import time
 import pytest
 
 from equipe4_inf5153_a2025_projet.Reseau.Client import Client
-from equipe4_inf5153_a2025_projet.Reseau.Serveur import Serveur
 
 HOST = "127.0.0.1"
 PORT = 5555
@@ -37,9 +36,8 @@ def raw_socket():
     s.close()
 
 
-# ---------- tests ----------
-
-def test_join_game(client, raw_socket):
+# teste qu'un joueur peut rejoindre une partie et recevoir PLACE_SHIPS
+def test_rejoindre_partie(client, raw_socket):
     messages = []
     client.set_transfer(messages.append)
 
@@ -53,7 +51,8 @@ def test_join_game(client, raw_socket):
     assert any(m["type"] == "PLACE_SHIPS" for m in messages)
 
 
-def test_ready_starts_game():
+# teste que lorsque les deux joueurs sont prêts, la partie démarre et un joueur reçoit YOUR_TURN
+def test_pret_demarre_partie():
     messages1, messages2 = [], []
 
     # first client
@@ -88,7 +87,8 @@ def test_ready_starts_game():
         client2.client.close()
 
 
-def test_shoot_forwarded(client, raw_socket):
+# teste que le tir d'un joueur est correctement transmis à l'adversaire
+def test_tir_transmis(client, raw_socket):
     messages = []
     client.set_transfer(lambda msg: messages.append(msg))
 
@@ -110,7 +110,8 @@ def test_shoot_forwarded(client, raw_socket):
     assert msg["data"]["position"] == [2, 3]
 
 
-def test_result_forwarded(client, raw_socket):
+# teste que le résultat d'un tir est correctement renvoyé au joueur
+def test_resultat_transmis(client, raw_socket):
     messages = []
     client.set_transfer(lambda msg: messages.append(msg))
 
