@@ -53,29 +53,39 @@ def test_join_game(client, raw_socket):
     assert any(m["type"] == "PLACE_SHIPS" for m in messages)
 
 
-def test_ready_starts_game(client, raw_socket):
-    messages = []
-    client.set_transfer(lambda msg: messages.append(msg))
+def test_ready_starts_game():
+    messages1, messages2 = [], []
 
-    # second player
-    send = lambda payload: raw_socket.sendall(
-        (json.dumps(payload) + "\n").encode()
-    )
+    # first client
+    client1 = Client(HOST, PORT)
+    client1.connection_serveur()
+    client1.set_transfer(messages1.append)
 
-    client.rejoindre_partie("Alice")
-    send({"type": "JOIN_GAME", "data": {"name": "Bob"}})
+    # second client
+    client2 = Client(HOST, PORT)
+    client2.connection_serveur()
+    client2.set_transfer(messages2.append)
 
-    time.sleep(0.2)
+    try:
+        client1.rejoindre_partie("Alice")
+        client2.rejoindre_partie("Bob")
 
-    client.pret_a_jouer()
-    send({"type": "READY", "data": {}})
+        time.sleep(0.2)
 
-    time.sleep(0.5)
+        client1.pret_a_jouer()
+        client2.pret_a_jouer()
 
-    types = {m["type"] for m in messages}
+        time.sleep(0.5)
 
-    assert "START" in types
-    assert "YOUR_TURN" in types
+        all_msgs = messages1 + messages2
+        types = {m["type"] for m in all_msgs}
+
+        assert "START" in types
+        assert any(m["type"] == "YOUR_TURN" for m in all_msgs)
+
+    finally:
+        client1.client.close()
+        client2.client.close()
 
 
 def test_shoot_forwarded(client, raw_socket):
