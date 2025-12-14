@@ -23,10 +23,10 @@ class PageJeuMulti(tk.Frame):
         self.controller = controller
         self.configure(bg="#0b1020")
         self.client = None
-        self.player_name = self.controller.nom
-
-        self.joueur = JoueurHumain(self.player_name)
-        self.adversaire = None
+        self.player_name = None
+        
+        self.joueur = JoueurHumain()
+        self.adversaire = AdversaireHumain()
         self.controleur_partie = ControleurPartie(self.joueur, self.adversaire)
         self.controleur_tour = None
 
@@ -44,6 +44,11 @@ class PageJeuMulti(tk.Frame):
         self._create_ui()
 
         self.controller.phase = "placement"
+
+    def init_player_name(self, name):
+        self.joueur.set_name(name)
+        self.player_name = name
+        
 
     def init_client(self, client: Client):
         self.client = client
@@ -63,7 +68,7 @@ class PageJeuMulti(tk.Frame):
                 self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
                 self.controller.phase = "finished"
                 self.client.finPartie()
-            self.client.resultatTir(position, resultat)
+            self.client.resultatTir(position, resultat, self.player_name)
             return
 
         elif action == "JOIN_AS_SPECTATOR":
@@ -74,8 +79,7 @@ class PageJeuMulti(tk.Frame):
         elif action == "START":
             # both players receive this message after safe connection / matchmaking, safe to start game loop
             opponent_name = data["opponent"]
-            self.adversaire = AdversaireHumain(opponent_name)
-            self.controleur_partie.initialiserAdversaireHumain(self.adversaire)
+            self.adversaire.set_name(opponent_name)
             self.controleur_partie.initialiser()
             self.controleur_tour = self.controleur_partie.controleurTour
             self.controller.phase = "waiting"
@@ -316,6 +320,7 @@ class PageJeuMulti(tk.Frame):
 
         self._dessiner_navire(self.canvas_joueur, x, y, self.orientation_navire, navire)
         self.index_navire_courant += 1
+        self.client.placerNavire(nom, coord, self.orientation_navire, self.player_name)
 
         if self.index_navire_courant >= len(self.navires_a_placer):
             self.controller.phase = "waiting"

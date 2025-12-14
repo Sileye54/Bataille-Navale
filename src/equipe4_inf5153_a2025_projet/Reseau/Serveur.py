@@ -4,13 +4,13 @@ import threading
 import random
 import logging
 from datetime import datetime
-import os
 
 class Serveur:
     def __init__(self):
         self.HOST = "0.0.0.0"
         self.PORT = 5555
         self.clients = {}
+        self.spectators = {}
         self.serveur = None
         self.current_game_id = 1
         
@@ -39,7 +39,7 @@ class Serveur:
             while True:
                 client_socket, client_ip = self.serveur.accept()
                 self.server_log.info("Client connecté: %s", client_ip)
-                self.clients[client_socket] = {"address": client_ip, "spectator": 0, "name": None, "opponent": None}
+                self.clients[client_socket] = {"address": client_ip, "spectators": [], "name": None, "opponent": None, "ready": False, "game_id": 0}
 
                 threading.Thread(target=self.ecouteRequete, args=(client_socket,), daemon=True).start()
         except Exception as e:
@@ -94,6 +94,13 @@ class Serveur:
         message = json.dumps(data) + "\n"
         self.server_log.info("Envoi au client %s : %s", self.clients[client_socket]['address'], message.strip())
         client_socket.send(message.encode())
+        
+        for spectator_socket, data in list(self.spectators.items()):
+            if (data["game_id"] == self.clients[client_socket]["game_id"] and client_socket != spectator_socket):
+                try:
+                    spectator_socket.send(message.encode())
+                except OSError:
+                    print("oserror")
 
     def ecouteRequete(self, client_socket):
         client_file = client_socket.makefile("r")
@@ -138,7 +145,7 @@ class Serveur:
         elif type == "RESULT":
             if game_logger:
                 game_logger.info(f"{data['resultat']}")
-                
+            
             self.envoyerReponse(opponent_socket, requete)
             return
         
@@ -187,6 +194,30 @@ class Serveur:
             self.deconnexion(client_socket)
             return
         
+        elif type == "QUIT_SPECTATE":
+            self.cleanSpectators(client_socket)
+            self.deconnexion(client_socket)
+            return
+        
+        elif type == "SPECTATE":
+            self.spectate(client_socket, data.get("game_id"))
+            
+        elif type == "PLACE_SHIP":
+            self.envoyerReponse(client_socket, requete)
+            
+        elif type == "GET_NAMES":
+            game_id = self.spectators[client_socket]["game_id"]
+            player1 = player2 = None
+            for socket, data in self.clients.items():
+                if data.get("game_id") == game_id:
+                    player1 = data["name"]
+                    opponent_sock = data.get("opponent")
+                    player2 = self.clients[opponent_sock]["name"] if opponent_sock else None
+                    break
+            requete["data"]["player1"] = player1
+            requete["data"]["player2"] = player2
+            self.envoyerReponse(client_socket, requete)
+        
         else:
             raise RuntimeError("Type de requête inconnue : %s", type)
             
@@ -197,24 +228,44 @@ class Serveur:
             if socket_adverse is client_socket:
                 continue
             if data["opponent"] is None:
-                self.clients[client_socket]["opponent"] = socket_adverse
-                self.clients[socket_adverse]["opponent"] = client_socket
+                client_obj = self.clients[client_socket]
+                adverse_obj = self.clients[socket_adverse]
                 
-                self.clients[client_socket]["game_id"] = self.current_game_id
-                self.clients[socket_adverse]["game_id"] = self.current_game_id
+                client_obj["opponent"] = socket_adverse
+                adverse_obj["opponent"] = client_socket
+                
+                client_obj["game_id"] = self.current_game_id
+                adverse_obj["game_id"] = self.current_game_id
                 
                 self.current_game_id += 1
                 
                 game_logger = self.create_game_log(client_socket, socket_adverse)
-                self.clients[client_socket]["log"] = game_logger
-                self.clients[socket_adverse]["log"] = game_logger
+                client_obj["log"] = game_logger
+                adverse_obj["log"] = game_logger
                 
-                game_logger.info(f"Joueurs jumelés: {self.clients[client_socket]['name']} vs {self.clients[socket_adverse]['name']}")
+                game_logger.info(f"Joueurs jumelés: {client_obj['name']} vs {adverse_obj['name']}")
                 logging.info(f"Partie commencée, les joueurs peuvent placer leurs bateaux.")                
                 
-                self.envoyerReponse(client_socket, {"type": "PLACE_BOATS", "data": {}})
-                self.envoyerReponse(socket_adverse, {"type": "PLACE_BOATS", "data": {}})
+                self.envoyerReponse(client_socket, {"type": "PLACE_SHIPS", "data": {"name": client_obj["name"]}})
+                self.envoyerReponse(socket_adverse, {"type": "PLACE_SHIPS", "data": {"name": adverse_obj["name"]}})
                 return 1
             
         self.server_log.info("En recherche d'un adversaire pour le joueur: %s", self.clients[client_socket]['name'])
+        return 0
+    
+    def cleanSpectators(self, client_socket):
+        if client_socket in self.spectators:
+            del self.spectators[client_socket]
+    
+    def spectate(self, client_socket, game_id):
+        self.server_log.info("Tentative de rejoignage en mode spectateur de la partie %s", game_id)
+        for socket, data in self.clients.items():
+            if data.get("game_id") == game_id:
+                if client_socket not in self.spectators:
+                    self.spectators[client_socket] = {"game_id": game_id}
+                    self.envoyerReponse(client_socket, {"type": "SPECTATING_OK", "data": {}})
+                    return 1
+                else:
+                    print("already spectating ??")
+        self.server_log.info("Partie %s injoignable ou non-existante.", game_id)
         return 0

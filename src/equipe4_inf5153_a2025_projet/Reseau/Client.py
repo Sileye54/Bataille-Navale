@@ -19,8 +19,8 @@ class Client:
     def pretAJouer(self):
         self.envoyerRequete({"type": "READY", "data": {}})
     
-    def resultatTir(self, position, resultat):
-        self.envoyerRequete({"type": "RESULT", "data": {"position": position,"resultat": resultat}})
+    def resultatTir(self, position, resultat, name):
+        self.envoyerRequete({"type": "RESULT", "data": {"position": position,"resultat": resultat, "opponent": name}})
         
     def tir(self, position):
         self.envoyerRequete({"type": "SHOOT", "data": {"position": position}})
@@ -34,11 +34,20 @@ class Client:
     def rejoindrePartie(self, name):
         self.envoyerRequete({"type": "JOIN_GAME", "data": {"name": name}})
 
-    def rejoindreSpectateur(self, id):
-        self.envoyerRequete({"type": "JOIN_AS_SPECTATOR", "data": {"game_id": id}})
+    def rejoindreSpectateur(self, game_id):
+        self.envoyerRequete({"type": "SPECTATE", "data": {"game_id": game_id}})
         
     def quitterPartie(self):
         self.envoyerRequete({"type": "QUIT", "data": {}})
+        
+    def arreterSpectate(self):
+        self.envoyerRequete({"type": "QUIT_SPECTATE", "data": {}})
+        
+    def placerNavire(self, navire_name, position, orientation, name):
+        self.envoyerRequete({"type": "PLACE_SHIP", "data": {"ship": navire_name, "position": position, "orientation": orientation,"name": name}})
+
+    def requestNames(self):
+        self.envoyerRequete({"type": "GET_NAMES", "data": {}})
 
     def envoyerRequete(self, requete):
         try:

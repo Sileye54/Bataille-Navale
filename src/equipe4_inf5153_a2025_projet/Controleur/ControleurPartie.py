@@ -28,12 +28,6 @@ class ControleurPartie:
         self.controleurTour = ControleurTour(self.joueur, self.adversaire, self.statistiques)
         self.etat_partie = EtatPartie.EN_COURS
         
-    def initialiserAdversaireHumain(self, adverse : Joueur):
-        if not self.adversaire:
-            self.adversaire = adverse
-        else:
-            raise ValueError("Erreur avec la crAcation de l'adversaire dans le controleur")
-
     def _enregistrer_fin_partie(self, gagnant: Joueur, perdant: Joueur) -> None:
         if self._statistiques_enregistrees:
             return
@@ -62,8 +56,8 @@ class ControleurPartie:
         if self.joueur.a_perdu():
             self.gagnant = self.adversaire
             self.etat_partie = EtatPartie.TERMINEE
-            if self.adversaire:
-                self._enregistrer_fin_partie(self.adversaire, self.joueur)
+            #if self.adversaire:
+                #self._enregistrer_fin_partie(self.adversaire, self.joueur)
             return True
         return False
 

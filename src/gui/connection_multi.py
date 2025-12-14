@@ -88,11 +88,11 @@ class PageConnectionMulti(tk.Frame):
         self._demarrer_flottement()
 
     def _process_server_message(self, message):
-        if message.get("type") == "PLACE_BOATS":
-            print("in place boats")
+        if message.get("type") == "PLACE_SHIPS":
             page = self.controller.pages["PageJeuMulti"]
             page.init_client(self.controller.client)
-            print("after client")
+            page.init_player_name(self.controller.nom)
+            self.controller.phase = "placement"
             self.controller.afficher_page("PageJeuMulti")
             
 
@@ -101,15 +101,12 @@ class PageConnectionMulti(tk.Frame):
         if not nom:
             return
         
+        self.controller.nom = nom
         self.controller.afficher_page("PageAttente")
 
-        self.controller.nom_utilisateur_multi = nom
-        print("Nom choisi pour le multijoueur :", nom)
-        
         self.controller.client = Client()
         self.controller.client.set_transfer(self._process_server_message)
         self.controller.client.connectionServeur()
-        self.controller.name = nom
         self.controller.client.rejoindrePartie(nom)
         
     def _demarrer_flottement(self):

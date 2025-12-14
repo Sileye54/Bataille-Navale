@@ -48,6 +48,12 @@ class Joueur:
     def a_perdu(self) -> bool:
         return bool(self.grille.navires) and self.grille.toutes_navires_coules()
 
+    def set_name(self, nom):
+        self.nom = nom
+        
+    def get_name(self) -> str:
+        return self.nom
+
     def preparer_navires_defaut(self) -> None:
         if self.grille.navires:
             return
