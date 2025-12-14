@@ -73,21 +73,41 @@ def test_ready_starts_game(player):
     p2 = socket.socket()
     p2.connect((HOST, PORT))
 
-    send(p1, {"type": "JOIN_GAME", "data": {"name": "Alice"}})
-    send(p2, {"type": "JOIN_GAME", "data": {"name": "Bob"}})
-    recv(p1)
-    recv(p2)
+    try:
+        send(p1, {"type": "JOIN_GAME", "data": {"name": "Alice"}})
+        send(p2, {"type": "JOIN_GAME", "data": {"name": "Bob"}})
 
-    send(p1, {"type": "READY", "data": {}})
-    send(p2, {"type": "READY", "data": {}})
+        initial_msgs = []
+        for sock in (p1, p2):
+            sock.settimeout(0.5)
+            try:
+                while True:
+                    initial_msgs.append(recv(sock, timeout=0.5))
+            except (socket.timeout, ConnectionError):
+                pass
 
-    msgs = [recv(p1), recv(p2), recv(p1)]
-    types = {m["type"] for m in msgs}
+        # Mark both players as READY
+        send(p1, {"type": "READY", "data": {}})
+        send(p2, {"type": "READY", "data": {}})
 
-    assert "START" in types
-    assert "YOUR_TURN" in types
+        all_msgs = []
+        for sock in (p1, p2):
+            sock.settimeout(1)
+            try:
+                while True:
+                    all_msgs.append(recv(sock, timeout=0.5))
+            except (socket.timeout, ConnectionError):
+                pass
 
-    p2.close()
+        types = {m["type"] for m in all_msgs}
+
+        # Assertions
+        assert "START" in types, "No START message found"
+        assert "YOUR_TURN" in types, "No YOUR_TURN message found"
+
+    finally:
+        p1.close()
+        p2.close()
 
 
 def test_shoot_is_forwarded(player):
