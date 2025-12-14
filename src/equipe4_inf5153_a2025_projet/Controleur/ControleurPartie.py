@@ -35,7 +35,7 @@ class ControleurPartie:
             self.statistiques.enregistrer_fin_partie(gagnant, perdant)
         self._statistiques_enregistrees = True
 
-    def verifierConditionVictoire(self) -> bool:
+    def verifier_condition_victoire(self) -> bool:
         if not self.joueur or not self.adversaire:
             return False
         if self.joueur.a_perdu():
@@ -50,7 +50,7 @@ class ControleurPartie:
             return True
         return False
 
-    def verifierConditionVictoireMulti(self) -> bool:
+    def verifier_condition_victoireMulti(self) -> bool:
         if not self.joueur:
             return False
         if self.joueur.a_perdu():
@@ -61,29 +61,29 @@ class ControleurPartie:
             return True
         return False
 
-    def terminerPartie(self) -> None:
+    def terminer_partie(self) -> None:
         if self.etat_partie != EtatPartie.TERMINEE:
             self.etat_partie = EtatPartie.TERMINEE
 
-    def partieTerminee(self) -> bool:
+    def partie_terminee(self) -> bool:
         return self.etat_partie == EtatPartie.TERMINEE
 
-    def consulterStatistiques(self, joueur: Optional[Joueur] = None):
+    def consulter_statistiques(self, joueur: Optional[Joueur] = None):
         cible = joueur or self.joueur
         if not cible:
             raise ValueError("Aucun joueur specifie pour consulter les statistiques")
         return self.statistiques.recuperer_statistiques(cible)
 
-    def afficherStatistiques(self, joueur: Optional[Joueur] = None):
-        stats = self.consulterStatistiques(joueur)
+    def afficher_statistiques(self, joueur: Optional[Joueur] = None):
+        stats = self.consulter_statistiques(joueur)
         return self.statistiques.formatter_statistiques(stats)
 
     # Methodes placeholders pour l'interface future
-    def initialiserIA(self, niveau):
+    def initialiser_IA(self, niveau):
         raise NotImplementedError("Initialisation de l'IA avancee non implemente")
 
-    def consulterLeaderboard(self):
+    def consulter_leaderboard(self):
         raise NotImplementedError("Consultation du leaderboard non implemente")
 
-    def afficherLeaderboard(self):
+    def afficher_leaderboard(self):
         raise NotImplementedError("Affichage du leaderboard non implemente")

@@ -8,11 +8,11 @@ class JoueurHumain(Joueur):
         super().__init__(nom=nom, taille_grille=taille_grille)
         self._tirs_predefinis: List[Coordonnee] = list(tirs_predefinis or [])
 
-    def demarrerPartie(self):
+    def demarrer_partie(self):
         self.tirs_effectues.clear()
         self.tirs_recus.clear()
 
-    def afficherErreurConnexion(self):
+    def afficher_erreur_connexion(self):
         print("Impossible de joindre la partie.")
 
     def demander_tir(self) -> Tuple[int, int]:

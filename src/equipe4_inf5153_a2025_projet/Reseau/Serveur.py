@@ -41,7 +41,7 @@ class Serveur:
                 self.server_log.info("Client connecté: %s", client_ip)
                 self.clients[client_socket] = {"address": client_ip, "spectators": [], "name": None, "opponent": None, "ready": False, "game_id": 0}
 
-                threading.Thread(target=self.ecouteRequete, args=(client_socket,), daemon=True).start()
+                threading.Thread(target=self.ecoute_requete, args=(client_socket,), daemon=True).start()
         except Exception as e:
             self.server_log.info("Erreur serveur : %s", e)
         finally:
@@ -72,7 +72,7 @@ class Serveur:
 
         if opponent is not None:
             try:
-                self.envoyerReponse(opponent, {"type": "OPPONENT_LEFT", "data": {"name": self.clients[client_socket]['name']}})
+                self.envoyer_reponse(opponent, {"type": "OPPONENT_LEFT", "data": {"name": self.clients[client_socket]['name']}})
                 
             except:
                 pass
@@ -90,7 +90,7 @@ class Serveur:
         self.server_log.info("Client déconnecté : %s", name)
         
     
-    def envoyerReponse(self, client_socket, data):
+    def envoyer_reponse(self, client_socket, data):
         message = json.dumps(data) + "\n"
         self.server_log.info("Envoi au client %s : %s", self.clients[client_socket]['address'], message.strip())
         client_socket.send(message.encode())
@@ -102,7 +102,7 @@ class Serveur:
                 except OSError:
                     print("oserror")
 
-    def ecouteRequete(self, client_socket):
+    def ecoute_requete(self, client_socket):
         client_file = client_socket.makefile("r")
         
         while True:
@@ -116,9 +116,9 @@ class Serveur:
                 self.server_log.info("Client %s envoyé un format JSON invalide dans la requete : %s.", self.clients[client_socket]['address'], ligne)
                 continue
 
-            self.traiterRequete(client_socket, requete)
+            self.traiter_requete(client_socket, requete)
 
-    def traiterRequete(self, client_socket, requete):
+    def traiter_requete(self, client_socket, requete):
         type = requete.get("type")
         data = requete.get("data", {})
         
@@ -132,28 +132,28 @@ class Serveur:
             self.clients[client_socket]["turn"] = False
             self.clients[client_socket]["ready"] = False
             
-            self.jumelageJoueurs(client_socket)
+            self.jumelage_joueurs(client_socket)
             return
         
         elif type == "SHOOT":
             if game_logger:
                 game_logger.info(f"{self.clients[client_socket]['name']} a tiré sur {data['position']}")
             
-            self.envoyerReponse(opponent_socket, requete)
+            self.envoyer_reponse(opponent_socket, requete)
             return
         
         elif type == "RESULT":
             if game_logger:
                 game_logger.info(f"{data['resultat']}")
             
-            self.envoyerReponse(opponent_socket, requete)
+            self.envoyer_reponse(opponent_socket, requete)
             return
         
         elif type == "GAME_OVER":
             if game_logger:
                 game_logger.info(f"{self.clients[client_socket]['name']} a perdu la partie.")
                 
-            self.envoyerReponse(opponent_socket, requete)
+            self.envoyer_reponse(opponent_socket, requete)
             return
         
         elif type == "END_TURN":
@@ -164,7 +164,7 @@ class Serveur:
 
             if opponent_socket:
                 self.clients[opponent_socket]["turn"] = True
-                self.envoyerReponse(opponent_socket, {"type": "YOUR_TURN", "data": {}})
+                self.envoyer_reponse(opponent_socket, {"type": "YOUR_TURN", "data": {}})
             return
         
         elif type == "READY":
@@ -185,9 +185,9 @@ class Serveur:
                 self.clients[starter]["turn"] = True
                 self.clients[other]["turn"] = False
 
-                self.envoyerReponse(starter, {"type": "START", "data": {"opponent": self.clients[opponent]["name"] }})
-                self.envoyerReponse(other,   {"type": "START", "data": {"opponent": self.clients[client_socket]["name"]}})
-                self.envoyerReponse(starter, {"type": "YOUR_TURN", "data": {}})
+                self.envoyer_reponse(starter, {"type": "START", "data": {"opponent": self.clients[opponent]["name"] }})
+                self.envoyer_reponse(other,   {"type": "START", "data": {"opponent": self.clients[client_socket]["name"]}})
+                self.envoyer_reponse(starter, {"type": "YOUR_TURN", "data": {}})
             return
 
         elif type == "QUIT":
@@ -195,7 +195,7 @@ class Serveur:
             return
         
         elif type == "QUIT_SPECTATE":
-            self.cleanSpectators(client_socket)
+            self.clean_spectators(client_socket)
             self.deconnexion(client_socket)
             return
         
@@ -203,7 +203,7 @@ class Serveur:
             self.spectate(client_socket, data.get("game_id"))
             
         elif type == "PLACE_SHIP":
-            self.envoyerReponse(client_socket, requete)
+            self.envoyer_reponse(client_socket, requete)
             
         elif type == "GET_NAMES":
             game_id = self.spectators[client_socket]["game_id"]
@@ -216,12 +216,12 @@ class Serveur:
                     break
             requete["data"]["player1"] = player1
             requete["data"]["player2"] = player2
-            self.envoyerReponse(client_socket, requete)
+            self.envoyer_reponse(client_socket, requete)
         
         else:
             raise RuntimeError("Type de requête inconnue : %s", type)
             
-    def jumelageJoueurs(self, client_socket):
+    def jumelage_joueurs(self, client_socket):
         self.server_log.info("Tentative de jumelage pour le joueur: %s", self.clients[client_socket]['name'])
         
         for socket_adverse, data in self.clients.items():
@@ -246,14 +246,14 @@ class Serveur:
                 game_logger.info(f"Joueurs jumelés: {client_obj['name']} vs {adverse_obj['name']}")
                 logging.info(f"Partie commencée, les joueurs peuvent placer leurs bateaux.")                
                 
-                self.envoyerReponse(client_socket, {"type": "PLACE_SHIPS", "data": {"name": client_obj["name"]}})
-                self.envoyerReponse(socket_adverse, {"type": "PLACE_SHIPS", "data": {"name": adverse_obj["name"]}})
+                self.envoyer_reponse(client_socket, {"type": "PLACE_SHIPS", "data": {"name": client_obj["name"]}})
+                self.envoyer_reponse(socket_adverse, {"type": "PLACE_SHIPS", "data": {"name": adverse_obj["name"]}})
                 return 1
             
         self.server_log.info("En recherche d'un adversaire pour le joueur: %s", self.clients[client_socket]['name'])
         return 0
     
-    def cleanSpectators(self, client_socket):
+    def clean_spectators(self, client_socket):
         if client_socket in self.spectators:
             del self.spectators[client_socket]
     
@@ -263,7 +263,7 @@ class Serveur:
             if data.get("game_id") == game_id:
                 if client_socket not in self.spectators:
                     self.spectators[client_socket] = {"game_id": game_id}
-                    self.envoyerReponse(client_socket, {"type": "SPECTATING_OK", "data": {}})
+                    self.envoyer_reponse(client_socket, {"type": "SPECTATING_OK", "data": {}})
                     return 1
                 else:
                     print("already spectating ??")

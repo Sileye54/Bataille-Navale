@@ -2,7 +2,6 @@ import socket
 import json
 import threading
 import select
-import traceback
 
 class Client:
     # INITIALISATION
@@ -16,40 +15,40 @@ class Client:
     
     # REQUETES
     
-    def pretAJouer(self):
-        self.envoyerRequete({"type": "READY", "data": {}})
+    def pret_a_jouer(self):
+        self.envoyer_requete({"type": "READY", "data": {}})
     
-    def resultatTir(self, position, resultat, name):
-        self.envoyerRequete({"type": "RESULT", "data": {"position": position,"resultat": resultat, "opponent": name}})
+    def resultat_tir(self, position, resultat, name):
+        self.envoyer_requete({"type": "RESULT", "data": {"position": position,"resultat": resultat, "opponent": name}})
         
     def tir(self, position):
-        self.envoyerRequete({"type": "SHOOT", "data": {"position": position}})
+        self.envoyer_requete({"type": "SHOOT", "data": {"position": position}})
         
-    def finPartie(self):
-        self.envoyerRequete({"type": "GAME_OVER", "data": {}})
+    def fin_partie(self):
+        self.envoyer_requete({"type": "GAME_OVER", "data": {}})
         
-    def finTour(self):
-        self.envoyerRequete({"type": "END_TURN", "data": {}})
+    def fin_tour(self):
+        self.envoyer_requete({"type": "END_TURN", "data": {}})
         
-    def rejoindrePartie(self, name):
-        self.envoyerRequete({"type": "JOIN_GAME", "data": {"name": name}})
+    def rejoindre_partie(self, name):
+        self.envoyer_requete({"type": "JOIN_GAME", "data": {"name": name}})
 
-    def rejoindreSpectateur(self, game_id):
-        self.envoyerRequete({"type": "SPECTATE", "data": {"game_id": game_id}})
+    def rejoindre_spectateur(self, game_id):
+        self.envoyer_requete({"type": "SPECTATE", "data": {"game_id": game_id}})
         
-    def quitterPartie(self):
-        self.envoyerRequete({"type": "QUIT", "data": {}})
+    def quitter_partie(self):
+        self.envoyer_requete({"type": "QUIT", "data": {}})
         
-    def arreterSpectate(self):
-        self.envoyerRequete({"type": "QUIT_SPECTATE", "data": {}})
+    def arreter_spectate(self):
+        self.envoyer_requete({"type": "QUIT_SPECTATE", "data": {}})
         
-    def placerNavire(self, navire_name, position, orientation, name):
-        self.envoyerRequete({"type": "PLACE_SHIP", "data": {"ship": navire_name, "position": position, "orientation": orientation,"name": name}})
+    def placer_navire(self, navire_name, position, orientation, name):
+        self.envoyer_requete({"type": "PLACE_SHIP", "data": {"ship": navire_name, "position": position, "orientation": orientation,"name": name}})
 
-    def requestNames(self):
-        self.envoyerRequete({"type": "GET_NAMES", "data": {}})
+    def request_names(self):
+        self.envoyer_requete({"type": "GET_NAMES", "data": {}})
 
-    def envoyerRequete(self, requete):
+    def envoyer_requete(self, requete):
         try:
             message = json.dumps(requete) + "\n"
             self.client.sendall(message.encode("utf-8"))
@@ -73,13 +72,11 @@ class Client:
                     break
                 
                 buffer = json.loads(data)
-                print("Type buffer:", type(buffer), "Valeur:", buffer)
                 if self.transfer is not None:
                     self.transfer(buffer)
                     
             except Exception as e:
                 print("Erreur dans ecoute:", e)
-                traceback.print_exc()
                 break
     
     def set_transfer(self, callback):
@@ -88,7 +85,7 @@ class Client:
     
     # CONNECTION
     
-    def connectionServeur(self):
+    def connection_serveur(self):
         self.client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.client.connect((self.host, self.port))
         

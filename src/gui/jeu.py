@@ -366,7 +366,7 @@ class PageJeu(tk.Frame):
             self._afficher_navire_coule(self.adversaire, self.canvas_adversaire, x, y)
         self._dessiner_resultat_tir(self.canvas_adversaire, x, y, resultat)
 
-        if self.controleur_partie.verifierConditionVictoire():
+        if self.controleur_partie.verifier_condition_victoire():
             if getattr(self.controleur_partie, "gagnant", None) is self.joueur:
                 self._afficher_victoire()
             else:
@@ -391,7 +391,7 @@ class PageJeu(tk.Frame):
             self._afficher_navire_coule(self.joueur, self.canvas_joueur, x, y)
         self._dessiner_resultat_tir(self.canvas_joueur, x, y, resultat)
 
-        if self.controleur_partie.verifierConditionVictoire():
+        if self.controleur_partie.verifier_condition_victoire():
             self._afficher_defaite()
             self.controller.phase = "finished"
 

@@ -124,12 +124,6 @@ class BatailleNavaleGUI(tk.Tk):
         page_jeu.maj_entete_mode("Mode multijoueur")
         self.afficher_page("PageJeu")
 
-    def creer_partie(self):
-        print("Creation de la partie... (non implemente)")
-
-    def rejoindre_partie(self):
-        print("Rejoindre une partie... (non implemente)")
-
 if __name__ == "__main__":
     app = BatailleNavaleGUI()
     app.mainloop()

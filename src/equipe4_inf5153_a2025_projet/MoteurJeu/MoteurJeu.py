@@ -31,7 +31,7 @@ class MoteurJeu:
         self.grilles_synchronisees = True
         if self.reseau_client:
             try:
-                self.reseau_client.pretAJouer()
+                self.reseau_client.pret_a_jouer()
             except Exception:
                 pass
 
@@ -43,22 +43,22 @@ class MoteurJeu:
         - MULTI : adversaire humain (réseau)
         - SPECTATOR : mode spectateur
         """
-        mode = (self.gestionModeJeu.afficherModesJeu() or "SOLO").upper()
+        mode = (self.gestionModeJeu.afficher_modes_jeu() or "SOLO").upper()
         if mode in ("SOLO", "SOLO_IA_DEBUTANT"):
             if not isinstance(self.adversaire, AdversaireIA):
                 self.adversaire = AdversaireIA(strategie="debutant")
-            self.gestionModeJeu.initialiserModeIADebutant()
+            self.gestionModeJeu.initialiser_mode_IA_debutant()
         elif mode == "SOLO_IA_AVANCE":
             if not isinstance(self.adversaire, AdversaireIA):
                 self.adversaire = AdversaireIA(strategie="avance")
             elif getattr(self.adversaire, "strategie", None) != "avance":
                 self.adversaire = AdversaireIA(strategie="avance")
-            self.gestionModeJeu.initialiserModeIAAvance()
+            self.gestionModeJeu.initialiser_mode_IA_avance()
         elif mode == "MULTI":
             self.adversaire = self.adversaire or AdversaireHumain()
-            self.gestionModeJeu.initialiserModeMultijoueur()
+            self.gestionModeJeu.initialiser_mode_multijoueur()
         elif mode == "SPECTATOR":
-            self.gestionModeJeu.initialiserModeSpectateur()
+            self.gestionModeJeu.initialiser_mode_spectateur()
         else:
             raise ValueError(f"Mode inconnu : {mode}")
 
@@ -70,7 +70,7 @@ class MoteurJeu:
     def demarrer_jeu(self):
         self.choisir_mode()
 
-        while not self.controleurPartie.verifierConditionVictoire():
+        while not self.controleurPartie.verifier_condition_victoire():
             if self.tour_verrouille:
                 time.sleep(0.01)
                 continue
@@ -79,13 +79,13 @@ class MoteurJeu:
             self.controleurPartie.controleurTour.effectuer_tir_joueur(position)
             self._notifier_reseau_tir(position)
 
-            if self.controleurPartie.verifierConditionVictoire():
+            if self.controleurPartie.verifier_condition_victoire():
                 break
 
             self.controleurPartie.controleurTour.traiter_tir_adversaire()
             self._notifier_fin_tour()
 
-        self.controleurPartie.terminerPartie()
+        self.controleurPartie.terminer_partie()
         self._notifier_fin_partie()
         return self.controleurPartie.gagnant
 
@@ -117,6 +117,6 @@ class MoteurJeu:
         if not self.reseau_client:
             return
         try:
-            self.reseau_client.finPartie()
+            self.reseau_client.fin_partie()
         except Exception:
             pass

@@ -63,12 +63,12 @@ class PageJeuMulti(tk.Frame):
             position = tuple(data["position"])
             
             resultat = self.joueur.recevoir_tir(position)
-            self.after(0, self.update_adversaire_tir, position, resultat)
-            if self.controleur_partie.verifierConditionVictoireMulti():
+            self.after(0, self._update_adversaire_tir, position, resultat)
+            if self.controleur_partie.verifier_condition_victoireMulti():
                 self.label_instruction.config(text="Defaite... Tous vos navires sont coules.")
                 self.controller.phase = "finished"
-                self.client.finPartie()
-            self.client.resultatTir(position, resultat, self.player_name)
+                self.client.fin_partie()
+            self.client.resultat_tir(position, resultat, self.player_name)
             return
 
         elif action == "JOIN_AS_SPECTATOR":
@@ -88,7 +88,7 @@ class PageJeuMulti(tk.Frame):
         # if client receives game_over, client is winner. sends request if final hit and all ship are down
         elif action == "GAME_OVER":
             self.label_instruction.config(text="Victoire ! Tous les navires adverses sont coules.")
-            self.controleur_partie.terminerPartie()
+            self.controleur_partie.terminer_partie()
             self.controller.phase = "finished"
             return
 
@@ -99,12 +99,12 @@ class PageJeuMulti(tk.Frame):
             if (position and resultat):
                 self.after(0, self._dessiner_resultat_tir, self.canvas_adversaire, *position, resultat)
                 self.controller.phase = "waiting"
-                self.client.finTour()
+                self.client.fin_tour()
             return
 
         elif action == "OPPONENT_LEFT":
             self.label_instruction.config(text="Le joueur adverse s'est déconnecté. Vous gagnez par défaut.")
-            self.controleur_partie.terminerPartie()
+            self.controleur_partie.terminer_partie()
             self.controller.phase = "finished"
             return
 
@@ -320,14 +320,14 @@ class PageJeuMulti(tk.Frame):
 
         self._dessiner_navire(self.canvas_joueur, x, y, self.orientation_navire, navire)
         self.index_navire_courant += 1
-        self.client.placerNavire(nom, coord, self.orientation_navire, self.player_name)
+        self.client.placer_navire(nom, coord, self.orientation_navire, self.player_name)
 
         if self.index_navire_courant >= len(self.navires_a_placer):
             self.controller.phase = "waiting"
-            self.client.pretAJouer()
+            self.client.pret_a_jouer()
 
     def _on_click_plateau_adversaire(self, event):
-        if self.controller.phase != "tir" or self.controleur_partie.partieTerminee():
+        if self.controller.phase != "tir" or self.controleur_partie.partie_terminee():
             return
 
         coord = self._coord_case_depuis_event(event)
@@ -365,7 +365,7 @@ class PageJeuMulti(tk.Frame):
             self._dessiner_navire_image(canvas, x, y, orientation, img)
             return
 
-    def update_adversaire_tir(self, position, resultat):
+    def _update_adversaire_tir(self, position, resultat):
         """Update player's board when opponent fires."""
         x, y = position
         if resultat == "A_L_EAU":
@@ -495,6 +495,6 @@ class PageJeuMulti(tk.Frame):
         canvas.after(delay_ms, lambda: _step(1))
         
     def _quitter_partie(self):
-        self.client.quitterPartie()
+        self.client.quitter_partie()
         self.unbind_all("<Key-r>")
         self.controller.afficher_page("PageMenu")

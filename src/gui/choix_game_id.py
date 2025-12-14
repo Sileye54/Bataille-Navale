@@ -98,8 +98,8 @@ class PageGameID(tk.Frame):
 
         self.controller.client = Client()
         self.controller.client.set_transfer(self._process_server_message)
-        self.controller.client.connectionServeur()
-        self.controller.client.rejoindreSpectateur(int(game_id))
+        self.controller.client.connection_serveur()
+        self.controller.client.rejoindre_spectateur(int(game_id))
 
     def _process_server_message(self, message):
         if message.get("type") == "SPECTATING_OK":

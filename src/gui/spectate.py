@@ -47,17 +47,15 @@ class PageSpectate(tk.Frame):
     def init_client(self, client: Client):
         self.client = client
         self.client.set_transfer(self._process_response)
-        self.client.requestNames()
+        self.client.request_names()
 
     def _process_response(self, response):
         action = response.get("type")
         data = response.get("data")
         
         if action == "GET_NAMES":
-            if self.joueur is None:
-                self.joueur = JoueurHumain(data["player1"])
-            else:
-                self.adversaire = AdversaireHumain(data["player2"])
+            self.joueur = JoueurHumain(data["player1"])
+            self.adversaire = AdversaireHumain(data["player2"])
         
         elif action == "PLACE_SHIP":
             x, y = data["position"]
@@ -76,10 +74,8 @@ class PageSpectate(tk.Frame):
             from_player = data["opponent"]
             resultat = data["resultat"]
             if from_player == self.joueur.get_name():
-                print("hit canvas joueur")
                 self.after(0, self._dessiner_resultat_tir, self.canvas_joueur, *position, resultat)
             else:
-                print("hit canvas ennemi")
                 self.after(0, self._dessiner_resultat_tir, self.canvas_adversaire, *position, resultat)
                 
         elif action == "GAME_OVER":
@@ -87,7 +83,7 @@ class PageSpectate(tk.Frame):
                 text=f"Joueur {self.joueur.get_name()} a gagné ! "
                         f"Tous les navires du joueur {self.adversaire.get_name()} ont été coulés..."
             )
-            self.controleur_partie.terminerPartie()
+            self.controleur_partie.terminer_partie()
             self.controller.phase = "finished"
 
 
@@ -355,5 +351,5 @@ class PageSpectate(tk.Frame):
         canvas.after(delay_ms, lambda: _step(1))
         
     def quitter_spectate(self):
-        self.client.arreterSpectate()
+        self.client.arreter_spectate()
         self.controller.afficher_page("PageMenu")

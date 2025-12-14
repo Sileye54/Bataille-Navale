@@ -106,8 +106,8 @@ class PageConnectionMulti(tk.Frame):
 
         self.controller.client = Client()
         self.controller.client.set_transfer(self._process_server_message)
-        self.controller.client.connectionServeur()
-        self.controller.client.rejoindrePartie(nom)
+        self.controller.client.connection_serveur()
+        self.controller.client.rejoindre_partie(nom)
         
     def _demarrer_flottement(self):
         amplitude = 0.01
