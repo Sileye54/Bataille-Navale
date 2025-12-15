@@ -28,7 +28,47 @@ poetry run python src/gui/vue_jeu.py
 
 Depuis l’interface, choisir “IA” (débutant/avancée), placer vos navires, puis jouer.
 
-### (Tomblob) Instructions multijoueur
+### Instructions multijoueur
+
+- Pour l'utilisation locale sur une machine, lancer le serveur dans un terminal
+
+```bash
+poetry run serveur
+```
+
+- Puis lancer le jeu sur deux terminals différents, un par joueur.
+- Depuis l'interface, choisir ```multijoueur```, puis encore sur ``multijoueur`` pour lancer le jumelage à un autre joueur. L'utilisateur devra entrer un nom d'utilisateur qui sera utilisé dans les statistiques et leaderboard. Le jeu affichera une page d'attente jusqu'à confirmation du match-making.
+- Un joueur qui se déconnecte en fermant son jeu ou retournant au menu principal rendra la victoire au joueur adverse, qui sera notifié convenablement.
+- En supplément, on peut lancer une nouvelle fenêtre de jeu et naviguer dans `multijoueur`, `spectate` puis insérer un ```id``` de partie, pour rejoindre en mode spectateur une partie déjà en cours.
+- Le `id` de la partie est assignée par le serveur, commençant par un int `1` et puis `2` pour la prochaine partie lancée, et ainsi de suite... Il recommence à `1` lorsque le serveur est réinitialisé.
+- Il existe malheureusement des contraintes face à cette fonctionnalité. Le mode spectateur écoute les réponses serveur des deux joueurs associés à cette dite partie, et donc affichera uniquement les messages courants envoyés entre joueurs. Un spectateur arrivé après la phase de placement ne verra pas les navires sur les deux plateaux, ou potentiellement les tirs précédant le spectating. L'utilisateur voulant rejoindre une partie en tant que spectateur devra donc confirmer sa présence avant toute action des joueurs de la partie.
+  
+- Il est possible pour plus qu'un spectateur de regarder la même partie.
+
+- Le système multijoueur enregistre automatiquement des logs de chaque partie en ligne, ainsi que chaque appel serveur dans le répertoire `src/logs/`.
+
+- Si nécessaire, il suffit de `Ctrl-C` dans le terminal du serveur pour éteindre de façon sécuritaire son fonctionnement, en cas de bug de partie imprévu.
+
+---
+
+- Pour le moment, le mode multijoueur est réservé à la portée d'une seule machine. Testé maintes fois, l'utilisation de sockets pour la structure client-réseau requiert de jouer avec les permissions du fire-wall et de règles de ports dans l'OS de la machine, afin de pouvoir utiliser une addresse ip publique comme serveur HOST.
+
+- Si désiré, des joueurs peuvent installer `TailScale`, une application de tunneling sécurisé qui crée un réseau de machines virtuel. Il suffit de l'installer et puis de se connecter sur chaque machine de jeu, ainsi que celui du serveur. Bien que ça marche, c'est beaucoup d'efforts et reste comme une fonctionnalité à implémenter dans le futur.
+
+
+---
+
+- Malheureusement, du à des retards techniques et un manque de conception précis de la structure réseau durant la phase de conception, les statistiques et l'enregistrement fonctionnent uniquement au mode `solo`. Cette fonctionnalité est à implémenter, et causait trop de pollution dans la base de données lors du développement multijoueur.
+
+---
+
+### Instructions tests
+
+- Pour rouler les tests, il suffit de lancer la commande suivante. Sinon, ils sont automatiquement roulés dans le pipeline GitLab.
+
+```bash
+poetry run pytest
+```
 
 ---
 
@@ -40,6 +80,7 @@ Depuis l’interface, choisir “IA” (débutant/avancée), placer vos navires,
 - Observer léger : notification des tirs/états via le contrôleur vers la vue.
 - Factory simple : choix du mode de jeu dans `GestionModeJeu`/`MoteurJeu` (instanciation de l’adversaire).
 - Singleton (logique serveur) : `Serveur` conserve un point d’accès unique pour gérer clients et parties.
+- Observer : `client.set_transfer(self._process_reponse)` permet une écoute passive et continue des messages reçus par le serveur, qui notifient le UI automatiquement.
 
 ### Diagrammes UML
 
