@@ -1,0 +1,23 @@
+image: python:3.10
+
+stages:
+  - test
+
+variables:
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  POETRY_VIRTUALENVS_CREATE: "false"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .cache/pip
+
+before_script:
+  - pip install --upgrade pip
+  - pip install poetry
+  - poetry install --no-interaction --no-ansi
+
+pytest:
+  stage: test
+  script:
+    - poetry run pytest

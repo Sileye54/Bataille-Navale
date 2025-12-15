@@ -1,10 +1,6 @@
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 import unittest
-from model_de_jeu.grille import Grille
-from model_de_jeu.navire import PorteAvion, Croiseur
+from equipe4_inf5153_a2025_projet.Modele.grille import Grille
+from equipe4_inf5153_a2025_projet.Modele.navire import PorteAvion, Croiseur
 
 
 class TestGrille(unittest.TestCase):
@@ -26,7 +22,7 @@ class TestGrille(unittest.TestCase):
 
     def test_tir_touche(self):
         navire = Croiseur()
-        positions = [(0, i) for i in range(3)]
+        positions = [(0, i) for i in range(navire.taille)]
         self.grille.placer_navire(navire, positions)
         self.assertEqual(self.grille.tirer(0, 0), "TOUCHE")
 
@@ -35,7 +31,7 @@ class TestGrille(unittest.TestCase):
 
     def test_tir_double_sur_navire(self):
         navire = Croiseur()
-        positions = [(1, i) for i in range(3)]
+        positions = [(1, i) for i in range(navire.taille)]
         self.grille.placer_navire(navire, positions)
         self.grille.tirer(1, 0)
         res2 = self.grille.tirer(1, 0)

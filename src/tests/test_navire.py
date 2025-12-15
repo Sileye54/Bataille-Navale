@@ -1,10 +1,6 @@
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 import unittest
-from model_de_jeu.navire import Navire, Croiseur, PorteAvion
-from model_de_jeu.case import Case
+from equipe4_inf5153_a2025_projet.Modele.navire import Navire, Croiseur, PorteAvion
+from equipe4_inf5153_a2025_projet.Modele.case import Case
 
 
 class TestNavire(unittest.TestCase):

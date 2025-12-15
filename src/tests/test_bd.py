@@ -1,9 +1,6 @@
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 import unittest
-from model_de_jeu.bd import BD
+import os
+from equipe4_inf5153_a2025_projet.Modele.bd import BD
 
 
 class TestBD(unittest.TestCase):

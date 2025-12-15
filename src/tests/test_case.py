@@ -1,10 +1,6 @@
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 import unittest
-from model_de_jeu.case import Case
-from model_de_jeu.navire import Navire, PorteAvion
+from equipe4_inf5153_a2025_projet.Modele.case import Case
+from equipe4_inf5153_a2025_projet.Modele.navire import Navire, PorteAvion
 
 
 class TestCase(unittest.TestCase):
@@ -18,7 +14,7 @@ class TestCase(unittest.TestCase):
     def test_tirer_une_seule_fois_sur_navire(self):
         case = Case(1, 1)
         navire = PorteAvion()
-        navire.placer([case])
+        navire.placer([case, Case(1, 2), Case(1, 3), Case(1, 4), Case(1, 5)])
         res = case.tirer()
         self.assertEqual(res, "TOUCHE")
         self.assertEqual(case.etat, "TOUCHE")
